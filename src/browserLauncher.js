@@ -2,7 +2,6 @@
 // Engine 1: Rebrowser Chromium (CDP Stealth) | Engine 2: Camoufox (C++ Patched Firefox)
 process.env.REBROWSER_PATCHES_RUNTIME_FIX_MODE = process.env.REBROWSER_PATCHES_RUNTIME_FIX_MODE || 'addBinding';
 const { chromium } = require('rebrowser-playwright-core');
-const { Camoufox } = require('camoufox-js');
 const path = require('path');
 const fs = require('fs');
 const { buildStealthScript, generateFingerprint } = require('./fingerprint');
@@ -76,6 +75,7 @@ async function launchProfile(profile, dataRoot, onStatus) {
     if (engine === 'camoufox') {
       try {
         if (onStatus) onStatus('Launching Auto-Stealth Engine (Apex Fox C++)...');
+        const { Camoufox } = await import('camoufox-js');
         const osMap = { Windows: 'windows', macOS: 'macos', Linux: 'linux' };
         const camoufoxOpts = {
           headless: false,

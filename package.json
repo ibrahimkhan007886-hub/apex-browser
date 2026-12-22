@@ -21,6 +21,7 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
+    "npmRebuild": false,
     "appId": "com.apexaimedia.apexbrowser",
     "productName": "Apex Browser",
     "copyright": "Copyright © 2026 Ibrahim Khan - APEX AI MEDIA",
