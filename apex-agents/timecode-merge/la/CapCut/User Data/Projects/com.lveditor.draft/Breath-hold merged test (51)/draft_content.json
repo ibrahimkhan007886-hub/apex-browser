@@ -1,0 +1,1295 @@
+{
+  "id": "287efc5d-f147-440d-9c0d-644b7ebf8dd5",
+  "name": "Breath-hold merged test (51)",
+  "canvas_config": {
+    "width": 1280,
+    "height": 720,
+    "ratio": "16:9"
+  },
+  "ratio": "16:9",
+  "platform": {
+    "app_source": "cc",
+    "app_version": "181.0.0",
+    "os": "win"
+  },
+  "config": {},
+  "cover": "draft_cover.jpg",
+  "static_cover_image_path": "",
+  "create_time": 1795991758,
+  "update_time": 1795991758,
+  "color_space": "",
+  "mute": false,
+  "volume": 1,
+  "duration": 19200000,
+  "fps": 30,
+  "keyframe_list": [],
+  "group_container": [],
+  "free_render_index": [],
+  "free_render_index_mode_on": false,
+  "last_modified_platform": 0,
+  "source": "apex-ai-media",
+  "materials": {
+    "videos": [
+      {
+        "id": "a5403195-51d2-474d-af1d-91c631be662a",
+        "path": "/home/hatch/workspace/apex-agents/timecode-merge/la/CapCut/User Data/Projects/com.lveditor.draft/Breath-hold merged test (51)/assets/image/scene-01.jpg",
+        "file_path": "/home/hatch/workspace/apex-agents/timecode-merge/la/CapCut/User Data/Projects/com.lveditor.draft/Breath-hold merged test (51)/assets/image/scene-01.jpg",
+        "material_name": "scene-01.jpg",
+        "type": "photo",
+        "duration": 8400000,
+        "width": 1,
+        "height": 1,
+        "category_id": "",
+        "category_name": "local",
+        "check_flag": 7,
+        "crop": {
+          "lower_left_x": 0,
+          "lower_left_y": 1,
+          "lower_right_x": 1,
+          "lower_right_y": 1,
+          "upper_left_x": 0,
+          "upper_left_y": 0,
+          "upper_right_x": 1,
+          "upper_right_y": 0
+        },
+        "has_audio": false,
+        "extra_type_option": 0,
+        "formula_id": "",
+        "freeze": null,
+        "intensifies_audio_path": "",
+        "intensifies_path": "",
+        "is_ai_generate_content": false,
+        "is_copyright": false,
+        "is_text_edit_overdub": false,
+        "is_unified_beauty_mode": false,
+        "local_id": "",
+        "local_material_id": "d2b8b8d1-61e9-408d-9343-e207ffd31452",
+        "material_url": "",
+        "media_path": "",
+        "object_locked": null,
+        "origin_material_id": "",
+        "request_id": "",
+        "reverse_path": "",
+        "source_platform": 0,
+        "stable": {
+          "matrix_path": "",
+          "stable_level": 0,
+          "time_range": {
+            "duration": 0,
+            "start": 0
+          }
+        },
+        "team_id": "",
+        "video_algorithm": {
+          "algorithms": [],
+          "deflicker": null,
+          "motion_blur_config": null,
+          "noise_reduction": null,
+          "path": "",
+          "quality_enhance": null,
+          "time_range": null
+        }
+      },
+      {
+        "id": "4f3eb1ec-07e6-4cb1-b975-69e6cbed181a",
+        "path": "/home/hatch/workspace/apex-agents/timecode-merge/la/CapCut/User Data/Projects/com.lveditor.draft/Breath-hold merged test (51)/assets/image/scene-02.jpg",
+        "file_path": "/home/hatch/workspace/apex-agents/timecode-merge/la/CapCut/User Data/Projects/com.lveditor.draft/Breath-hold merged test (51)/assets/image/scene-02.jpg",
+        "material_name": "scene-02.jpg",
+        "type": "photo",
+        "duration": 5600000,
+        "width": 1,
+        "height": 1,
+        "category_id": "",
+        "category_name": "local",
+        "check_flag": 7,
+        "crop": {
+          "lower_left_x": 0,
+          "lower_left_y": 1,
+          "lower_right_x": 1,
+          "lower_right_y": 1,
+          "upper_left_x": 0,
+          "upper_left_y": 0,
+          "upper_right_x": 1,
+          "upper_right_y": 0
+        },
+        "has_audio": false,
+        "extra_type_option": 0,
+        "formula_id": "",
+        "freeze": null,
+        "intensifies_audio_path": "",
+        "intensifies_path": "",
+        "is_ai_generate_content": false,
+        "is_copyright": false,
+        "is_text_edit_overdub": false,
+        "is_unified_beauty_mode": false,
+        "local_id": "",
+        "local_material_id": "d429d3d1-3646-4a48-aab8-d5e3a0f297a4",
+        "material_url": "",
+        "media_path": "",
+        "object_locked": null,
+        "origin_material_id": "",
+        "request_id": "",
+        "reverse_path": "",
+        "source_platform": 0,
+        "stable": {
+          "matrix_path": "",
+          "stable_level": 0,
+          "time_range": {
+            "duration": 0,
+            "start": 0
+          }
+        },
+        "team_id": "",
+        "video_algorithm": {
+          "algorithms": [],
+          "deflicker": null,
+          "motion_blur_config": null,
+          "noise_reduction": null,
+          "path": "",
+          "quality_enhance": null,
+          "time_range": null
+        }
+      },
+      {
+        "id": "abdf4a26-7889-49eb-b262-3388f278e0ec",
+        "path": "/home/hatch/workspace/apex-agents/timecode-merge/la/CapCut/User Data/Projects/com.lveditor.draft/Breath-hold merged test (51)/assets/image/scene-03.jpg",
+        "file_path": "/home/hatch/workspace/apex-agents/timecode-merge/la/CapCut/User Data/Projects/com.lveditor.draft/Breath-hold merged test (51)/assets/image/scene-03.jpg",
+        "material_name": "scene-03.jpg",
+        "type": "photo",
+        "duration": 5200000,
+        "width": 1,
+        "height": 1,
+        "category_id": "",
+        "category_name": "local",
+        "check_flag": 7,
+        "crop": {
+          "lower_left_x": 0,
+          "lower_left_y": 1,
+          "lower_right_x": 1,
+          "lower_right_y": 1,
+          "upper_left_x": 0,
+          "upper_left_y": 0,
+          "upper_right_x": 1,
+          "upper_right_y": 0
+        },
+        "has_audio": false,
+        "extra_type_option": 0,
+        "formula_id": "",
+        "freeze": null,
+        "intensifies_audio_path": "",
+        "intensifies_path": "",
+        "is_ai_generate_content": false,
+        "is_copyright": false,
+        "is_text_edit_overdub": false,
+        "is_unified_beauty_mode": false,
+        "local_id": "",
+        "local_material_id": "9eb978ae-6cde-4e7e-ae4e-5101d25724ab",
+        "material_url": "",
+        "media_path": "",
+        "object_locked": null,
+        "origin_material_id": "",
+        "request_id": "",
+        "reverse_path": "",
+        "source_platform": 0,
+        "stable": {
+          "matrix_path": "",
+          "stable_level": 0,
+          "time_range": {
+            "duration": 0,
+            "start": 0
+          }
+        },
+        "team_id": "",
+        "video_algorithm": {
+          "algorithms": [],
+          "deflicker": null,
+          "motion_blur_config": null,
+          "noise_reduction": null,
+          "path": "",
+          "quality_enhance": null,
+          "time_range": null
+        }
+      }
+    ],
+    "audios": [
+      {
+        "id": "f1cb7a57-5907-4a5c-bb7a-4ce77b7cfa77",
+        "path": "/home/hatch/workspace/apex-agents/timecode-merge/la/CapCut/User Data/Projects/com.lveditor.draft/Breath-hold merged test (51)/assets/audio/audio.mp3",
+        "file_path": "/home/hatch/workspace/apex-agents/timecode-merge/la/CapCut/User Data/Projects/com.lveditor.draft/Breath-hold merged test (51)/assets/audio/audio.mp3",
+        "name": "audio.mp3",
+        "duration": 19200000,
+        "type": "extract_music",
+        "category_id": "",
+        "category_name": "local",
+        "check_flag": 1,
+        "music_id": "",
+        "request_id": "",
+        "source_platform": 0,
+        "team_id": "",
+        "text_id": "",
+        "tone_category_id": "",
+        "tone_category_name": "",
+        "tone_effect_id": "",
+        "tone_effect_name": "",
+        "tone_platform": "",
+        "tone_second_category_id": "",
+        "tone_second_category_name": "",
+        "tone_speaker": "",
+        "tone_type": "",
+        "wave_points": [],
+        "local_material_id": "078b006a-ad57-4496-920c-216bc65c3972"
+      }
+    ],
+    "texts": [
+      {
+        "id": "7eb51c3f-b398-497b-a001-acda8584dc74",
+        "type": "text",
+        "content": "{\"styles\":[{\"range\":[0,7],\"size\":15,\"useLetterColor\":true,\"bold\":true,\"italic\":false,\"underline\":false,\"fill\":{\"content\":{\"solid\":{\"color\":[1,0.8235294117647058,0.12156862745098039]}}},\"stroke\":{\"content\":{\"solid\":{\"color\":[0,0,0]}},\"width\":0.08}},{\"range\":[7,20],\"size\":15,\"useLetterColor\":true,\"bold\":true,\"italic\":false,\"underline\":false,\"fill\":{\"content\":{\"solid\":{\"color\":[1,1,1]}}},\"stroke\":{\"content\":{\"solid\":{\"color\":[0,0,0]}},\"width\":0.08}}],\"text\":\"Respira normalmente.\"}",
+        "alignment": 1,
+        "font_size": 15,
+        "text_color": "#FFFFFF",
+        "typesetting": 0,
+        "letter_spacing": 0,
+        "line_spacing": 0.02,
+        "line_feed": 1,
+        "line_max_width": 0.88,
+        "force_apply_line_max_width": true,
+        "check_flag": 15,
+        "fixed_width": -1,
+        "fixed_height": -1,
+        "text_size": 30,
+        "initial_scale": 1,
+        "inner_padding": -1,
+        "border_color": "#000000",
+        "border_width": 0.08,
+        "border_alpha": 1
+      },
+      {
+        "id": "d8fefac0-dfc0-4ce3-bf80-ef6000d3e615",
+        "type": "text",
+        "content": "{\"styles\":[{\"range\":[0,8],\"size\":15,\"useLetterColor\":true,\"bold\":true,\"italic\":false,\"underline\":false,\"fill\":{\"content\":{\"solid\":{\"color\":[1,1,1]}}},\"stroke\":{\"content\":{\"solid\":{\"color\":[0,0,0]}},\"width\":0.08}},{\"range\":[8,20],\"size\":15,\"useLetterColor\":true,\"bold\":true,\"italic\":false,\"underline\":false,\"fill\":{\"content\":{\"solid\":{\"color\":[1,0.8235294117647058,0.12156862745098039]}}},\"stroke\":{\"content\":{\"solid\":{\"color\":[0,0,0]}},\"width\":0.08}}],\"text\":\"Respira normalmente.\"}",
+        "alignment": 1,
+        "font_size": 15,
+        "text_color": "#FFFFFF",
+        "typesetting": 0,
+        "letter_spacing": 0,
+        "line_spacing": 0.02,
+        "line_feed": 1,
+        "line_max_width": 0.88,
+        "force_apply_line_max_width": true,
+        "check_flag": 15,
+        "fixed_width": -1,
+        "fixed_height": -1,
+        "text_size": 30,
+        "initial_scale": 1,
+        "inner_padding": -1,
+        "border_color": "#000000",
+        "border_width": 0.08,
+        "border_alpha": 1
+      },
+      {
+        "id": "e86aabf7-08d1-40b7-814a-3465258bc0b3",
+        "type": "text",
+        "content": "{\"styles\":[{\"range\":[0,2],\"size\":15,\"useLetterColor\":true,\"bold\":true,\"italic\":false,\"underline\":false,\"fill\":{\"content\":{\"solid\":{\"color\":[1,0.8235294117647058,0.12156862745098039]}}},\"stroke\":{\"content\":{\"solid\":{\"color\":[0,0,0]}},\"width\":0.08}},{\"range\":[2,12],\"size\":15,\"useLetterColor\":true,\"bold\":true,\"italic\":false,\"underline\":false,\"fill\":{\"content\":{\"solid\":{\"color\":[1,1,1]}}},\"stroke\":{\"content\":{\"solid\":{\"color\":[0,0,0]}},\"width\":0.08}}],\"text\":\"No te vayas.\"}",
+        "alignment": 1,
+        "font_size": 15,
+        "text_color": "#FFFFFF",
+        "typesetting": 0,
+        "letter_spacing": 0,
+        "line_spacing": 0.02,
+        "line_feed": 1,
+        "line_max_width": 0.88,
+        "force_apply_line_max_width": true,
+        "check_flag": 15,
+        "fixed_width": -1,
+        "fixed_height": -1,
+        "text_size": 30,
+        "initial_scale": 1,
+        "inner_padding": -1,
+        "border_color": "#000000",
+        "border_width": 0.08,
+        "border_alpha": 1
+      },
+      {
+        "id": "8e0961ea-181c-4393-8acb-be5e32945fa4",
+        "type": "text",
+        "content": "{\"styles\":[{\"range\":[0,3],\"size\":15,\"useLetterColor\":true,\"bold\":true,\"italic\":false,\"underline\":false,\"fill\":{\"content\":{\"solid\":{\"color\":[1,1,1]}}},\"stroke\":{\"content\":{\"solid\":{\"color\":[0,0,0]}},\"width\":0.08}},{\"range\":[3,5],\"size\":15,\"useLetterColor\":true,\"bold\":true,\"italic\":false,\"underline\":false,\"fill\":{\"content\":{\"solid\":{\"color\":[1,0.8235294117647058,0.12156862745098039]}}},\"stroke\":{\"content\":{\"solid\":{\"color\":[0,0,0]}},\"width\":0.08}},{\"range\":[5,12],\"size\":15,\"useLetterColor\":true,\"bold\":true,\"italic\":false,\"underline\":false,\"fill\":{\"content\":{\"solid\":{\"color\":[1,1,1]}}},\"stroke\":{\"content\":{\"solid\":{\"color\":[0,0,0]}},\"width\":0.08}}],\"text\":\"No te vayas.\"}",
+        "alignment": 1,
+        "font_size": 15,
+        "text_color": "#FFFFFF",
+        "typesetting": 0,
+        "letter_spacing": 0,
+        "line_spacing": 0.02,
+        "line_feed": 1,
+        "line_max_width": 0.88,
+        "force_apply_line_max_width": true,
+        "check_flag": 15,
+        "fixed_width": -1,
+        "fixed_height": -1,
+        "text_size": 30,
+        "initial_scale": 1,
+        "inner_padding": -1,
+        "border_color": "#000000",
+        "border_width": 0.08,
+        "border_alpha": 1
+      },
+      {
+        "id": "acc308de-1673-4ceb-ac37-196c06091c67",
+        "type": "text",
+        "content": "{\"styles\":[{\"range\":[0,6],\"size\":15,\"useLetterColor\":true,\"bold\":true,\"italic\":false,\"underline\":false,\"fill\":{\"content\":{\"solid\":{\"color\":[1,1,1]}}},\"stroke\":{\"content\":{\"solid\":{\"color\":[0,0,0]}},\"width\":0.08}},{\"range\":[6,12],\"size\":15,\"useLetterColor\":true,\"bold\":true,\"italic\":false,\"underline\":false,\"fill\":{\"content\":{\"solid\":{\"color\":[1,0.8235294117647058,0.12156862745098039]}}},\"stroke\":{\"content\":{\"solid\":{\"color\":[0,0,0]}},\"width\":0.08}}],\"text\":\"No te vayas.\"}",
+        "alignment": 1,
+        "font_size": 15,
+        "text_color": "#FFFFFF",
+        "typesetting": 0,
+        "letter_spacing": 0,
+        "line_spacing": 0.02,
+        "line_feed": 1,
+        "line_max_width": 0.88,
+        "force_apply_line_max_width": true,
+        "check_flag": 15,
+        "fixed_width": -1,
+        "fixed_height": -1,
+        "text_size": 30,
+        "initial_scale": 1,
+        "inner_padding": -1,
+        "border_color": "#000000",
+        "border_width": 0.08,
+        "border_alpha": 1
+      }
+    ],
+    "stickers": [],
+    "video_effects": [],
+    "material_animations": [
+      {
+        "animations": [
+          {
+            "anim_adjust_params": null,
+            "category_id": "2037708296",
+            "category_name": "2037708296",
+            "duration": 400000,
+            "id": "6798320778182922760",
+            "material_type": "video",
+            "name": "Fade In",
+            "panel": "video",
+            "path": "",
+            "platform": "all",
+            "request_id": "",
+            "resource_id": "6798320778182922760",
+            "source_platform": 1,
+            "start": 0,
+            "third_resource_id": "6798320778182922760",
+            "type": "in"
+          }
+        ],
+        "id": "8a9a36b6-3edb-4403-a258-feb36fa73b21",
+        "multi_language_current": "none",
+        "type": "sticker_animation"
+      },
+      {
+        "animations": [
+          {
+            "anim_adjust_params": null,
+            "category_id": "2037708296",
+            "category_name": "2037708296",
+            "duration": 400000,
+            "id": "6798320778182922760",
+            "material_type": "video",
+            "name": "Fade In",
+            "panel": "video",
+            "path": "",
+            "platform": "all",
+            "request_id": "",
+            "resource_id": "6798320778182922760",
+            "source_platform": 1,
+            "start": 0,
+            "third_resource_id": "6798320778182922760",
+            "type": "in"
+          }
+        ],
+        "id": "88246c04-1de5-4e9d-a49c-5d5472fa837f",
+        "multi_language_current": "none",
+        "type": "sticker_animation"
+      },
+      {
+        "animations": [
+          {
+            "anim_adjust_params": null,
+            "category_id": "2037708296",
+            "category_name": "2037708296",
+            "duration": 400000,
+            "id": "6798320778182922760",
+            "material_type": "video",
+            "name": "Fade In",
+            "panel": "video",
+            "path": "",
+            "platform": "all",
+            "request_id": "",
+            "resource_id": "6798320778182922760",
+            "source_platform": 1,
+            "start": 0,
+            "third_resource_id": "6798320778182922760",
+            "type": "in"
+          }
+        ],
+        "id": "daeaa027-a450-46ec-8955-d23f89ec45ab",
+        "multi_language_current": "none",
+        "type": "sticker_animation"
+      }
+    ],
+    "transitions": [],
+    "masks": [],
+    "common_masks": [],
+    "canvases": [
+      {
+        "id": "f47d9f49-f1cd-478d-a512-ff3d26e8c8cb",
+        "type": "canvas_color",
+        "album_image": "",
+        "blur": 0,
+        "color": "",
+        "image": "",
+        "image_id": "",
+        "image_name": "",
+        "source_platform": 0,
+        "team_id": ""
+      },
+      {
+        "id": "5f4ff79b-b3d8-45bd-9c46-2def0485b5a4",
+        "type": "canvas_color",
+        "album_image": "",
+        "blur": 0,
+        "color": "",
+        "image": "",
+        "image_id": "",
+        "image_name": "",
+        "source_platform": 0,
+        "team_id": ""
+      },
+      {
+        "id": "47e6b789-b5ee-43f2-90ea-a85f00fd3133",
+        "type": "canvas_color",
+        "album_image": "",
+        "blur": 0,
+        "color": "",
+        "image": "",
+        "image_id": "",
+        "image_name": "",
+        "source_platform": 0,
+        "team_id": ""
+      }
+    ],
+    "speeds": [
+      {
+        "id": "1f70d58c-f5fb-4fab-ab61-77e78a8cb4df",
+        "type": "speed",
+        "speed": 1,
+        "mode": 0,
+        "curve_speed": null
+      },
+      {
+        "id": "112d51de-6679-4ef5-a0a9-44d65cadb8a3",
+        "type": "speed",
+        "speed": 1,
+        "mode": 0,
+        "curve_speed": null
+      },
+      {
+        "id": "6adfca8d-85f2-4702-8cd5-6f43e3d1407c",
+        "type": "speed",
+        "speed": 1,
+        "mode": 0,
+        "curve_speed": null
+      },
+      {
+        "id": "c3eb8d42-ba6b-4c1d-bf8e-1fe3f504c9ab",
+        "type": "speed",
+        "speed": 1,
+        "mode": 0,
+        "curve_speed": null
+      },
+      {
+        "id": "1eee7c77-3e98-4d2e-ac05-885520dad966",
+        "type": "speed",
+        "speed": 1,
+        "mode": 0,
+        "curve_speed": null
+      },
+      {
+        "id": "25e4e5da-6881-4365-b34e-01b40e1972de",
+        "type": "speed",
+        "speed": 1,
+        "mode": 0,
+        "curve_speed": null
+      },
+      {
+        "id": "a31fb08a-7fe0-452b-83a7-f5e81f6bc004",
+        "type": "speed",
+        "speed": 1,
+        "mode": 0,
+        "curve_speed": null
+      },
+      {
+        "id": "1283887a-1405-4fc1-b4e3-21388e21d925",
+        "type": "speed",
+        "speed": 1,
+        "mode": 0,
+        "curve_speed": null
+      },
+      {
+        "id": "4c1faef2-6dce-4a87-be71-33009e8ccfe0",
+        "type": "speed",
+        "speed": 1,
+        "mode": 0,
+        "curve_speed": null
+      }
+    ],
+    "placeholder_infos": [
+      {
+        "id": "19610b0b-ccb0-40ad-b329-03d9b0f864b7",
+        "type": "placeholder_info",
+        "error_path": "",
+        "error_text": "",
+        "meta_type": "none",
+        "res_path": "",
+        "res_text": ""
+      },
+      {
+        "id": "a7dbc4c0-6a47-455b-9258-d89d71d19d75",
+        "type": "placeholder_info",
+        "error_path": "",
+        "error_text": "",
+        "meta_type": "none",
+        "res_path": "",
+        "res_text": ""
+      },
+      {
+        "id": "7ae42394-d9fb-4599-9520-2cdce59d804d",
+        "type": "placeholder_info",
+        "error_path": "",
+        "error_text": "",
+        "meta_type": "none",
+        "res_path": "",
+        "res_text": ""
+      },
+      {
+        "id": "09816a25-60f7-4741-b756-8304e4a13af5",
+        "type": "placeholder_info",
+        "error_path": "",
+        "error_text": "",
+        "meta_type": "none",
+        "res_path": "",
+        "res_text": ""
+      },
+      {
+        "id": "2eeae52d-2882-4bea-b700-01180109845d",
+        "type": "placeholder_info",
+        "error_path": "",
+        "error_text": "",
+        "meta_type": "none",
+        "res_path": "",
+        "res_text": ""
+      },
+      {
+        "id": "f218e4c1-43e1-460f-b429-4d2548b1a5d6",
+        "type": "placeholder_info",
+        "error_path": "",
+        "error_text": "",
+        "meta_type": "none",
+        "res_path": "",
+        "res_text": ""
+      },
+      {
+        "id": "ef1552d2-5e4e-4836-bbf3-a24640a7d730",
+        "type": "placeholder_info",
+        "error_path": "",
+        "error_text": "",
+        "meta_type": "none",
+        "res_path": "",
+        "res_text": ""
+      },
+      {
+        "id": "4444582e-ee1c-49d2-8e2a-a29a7e402954",
+        "type": "placeholder_info",
+        "error_path": "",
+        "error_text": "",
+        "meta_type": "none",
+        "res_path": "",
+        "res_text": ""
+      },
+      {
+        "id": "cdba8478-2e4a-4f2f-83c9-647b711ffcad",
+        "type": "placeholder_info",
+        "error_path": "",
+        "error_text": "",
+        "meta_type": "none",
+        "res_path": "",
+        "res_text": ""
+      }
+    ],
+    "vocal_separations": [
+      {
+        "id": "fa2c4f5a-a38b-4c79-b59a-563ace34c6ea",
+        "type": "vocal_separation",
+        "choice": 0,
+        "enter_from": "",
+        "final_algorithm": "",
+        "production_path": "",
+        "removed_sounds": [],
+        "time_range": null
+      },
+      {
+        "id": "d1fb2c5a-1740-4fc6-bffb-630232008c8b",
+        "type": "vocal_separation",
+        "choice": 0,
+        "enter_from": "",
+        "final_algorithm": "",
+        "production_path": "",
+        "removed_sounds": [],
+        "time_range": null
+      },
+      {
+        "id": "1629d6a1-dfad-4a96-a32d-31c8a9f4f49b",
+        "type": "vocal_separation",
+        "choice": 0,
+        "enter_from": "",
+        "final_algorithm": "",
+        "production_path": "",
+        "removed_sounds": [],
+        "time_range": null
+      },
+      {
+        "id": "87701ed3-b2a4-4729-bfc5-278e3c8eea23",
+        "type": "vocal_separation",
+        "choice": 0,
+        "enter_from": "",
+        "final_algorithm": "",
+        "production_path": "",
+        "removed_sounds": [],
+        "time_range": null
+      },
+      {
+        "id": "e3088028-ac8f-4793-8414-757531577d29",
+        "type": "vocal_separation",
+        "choice": 0,
+        "enter_from": "",
+        "final_algorithm": "",
+        "production_path": "",
+        "removed_sounds": [],
+        "time_range": null
+      },
+      {
+        "id": "361d5fdf-d44e-43cc-8348-edfeeb09540c",
+        "type": "vocal_separation",
+        "choice": 0,
+        "enter_from": "",
+        "final_algorithm": "",
+        "production_path": "",
+        "removed_sounds": [],
+        "time_range": null
+      },
+      {
+        "id": "c42751da-e2e4-4dfb-9310-b4e37694a9f5",
+        "type": "vocal_separation",
+        "choice": 0,
+        "enter_from": "",
+        "final_algorithm": "",
+        "production_path": "",
+        "removed_sounds": [],
+        "time_range": null
+      },
+      {
+        "id": "14257edc-1436-42eb-a301-26b125c30261",
+        "type": "vocal_separation",
+        "choice": 0,
+        "enter_from": "",
+        "final_algorithm": "",
+        "production_path": "",
+        "removed_sounds": [],
+        "time_range": null
+      },
+      {
+        "id": "1b798114-a1de-4318-9ed4-e54fb8be4744",
+        "type": "vocal_separation",
+        "choice": 0,
+        "enter_from": "",
+        "final_algorithm": "",
+        "production_path": "",
+        "removed_sounds": [],
+        "time_range": null
+      }
+    ],
+    "sound_channel_mappings": [
+      {
+        "id": "95ca5879-16dd-41ec-81ec-8b3810d6a0d0",
+        "type": "none",
+        "audio_channel_mapping": 0,
+        "is_config_open": false
+      },
+      {
+        "id": "f108a488-dd5f-4a45-835e-8965e2b55390",
+        "type": "none",
+        "audio_channel_mapping": 0,
+        "is_config_open": false
+      },
+      {
+        "id": "4f189d6a-b0ad-4a36-9cc3-49740d3b4d15",
+        "type": "none",
+        "audio_channel_mapping": 0,
+        "is_config_open": false
+      },
+      {
+        "id": "e5999999-7f32-4de5-a51b-5e36a0b8f3cb",
+        "type": "none",
+        "audio_channel_mapping": 0,
+        "is_config_open": false
+      },
+      {
+        "id": "ffbb7f01-1676-4313-824b-a00d8f7615b9",
+        "type": "none",
+        "audio_channel_mapping": 0,
+        "is_config_open": false
+      },
+      {
+        "id": "89d80cbc-ca35-4f54-b805-58b8154d6fc9",
+        "type": "none",
+        "audio_channel_mapping": 0,
+        "is_config_open": false
+      },
+      {
+        "id": "ed7bbb3b-aa88-4496-bfc9-72f43021ee2d",
+        "type": "none",
+        "audio_channel_mapping": 0,
+        "is_config_open": false
+      },
+      {
+        "id": "37d58adc-83a4-47dd-907d-2fbb7b3607ed",
+        "type": "none",
+        "audio_channel_mapping": 0,
+        "is_config_open": false
+      },
+      {
+        "id": "a6dd66fd-4ed1-4892-8a56-f5a23e5f0cc4",
+        "type": "none",
+        "audio_channel_mapping": 0,
+        "is_config_open": false
+      }
+    ],
+    "smart_crops": [],
+    "manual_deformations": [],
+    "material_colors": [
+      {
+        "id": "c88683eb-063d-4ffd-bb27-0735fd9ff73a",
+        "type": "material_color",
+        "gradient_angle": 90,
+        "gradient_colors": [],
+        "gradient_percents": [],
+        "height": 0,
+        "is_color_clip": false,
+        "is_gradient": false,
+        "solid_color": "",
+        "width": 0
+      },
+      {
+        "id": "f8e75049-4511-4aab-8cee-fe0f45f206f0",
+        "type": "material_color",
+        "gradient_angle": 90,
+        "gradient_colors": [],
+        "gradient_percents": [],
+        "height": 0,
+        "is_color_clip": false,
+        "is_gradient": false,
+        "solid_color": "",
+        "width": 0
+      },
+      {
+        "id": "0c0896e2-de7e-4b30-b0fd-12705efd45d1",
+        "type": "material_color",
+        "gradient_angle": 90,
+        "gradient_colors": [],
+        "gradient_percents": [],
+        "height": 0,
+        "is_color_clip": false,
+        "is_gradient": false,
+        "solid_color": "",
+        "width": 0
+      }
+    ]
+  },
+  "tracks": [
+    {
+      "id": "66399ee9-60c3-4b31-9826-0cb583f17456",
+      "type": "video",
+      "name": "video",
+      "attribute": 0,
+      "flag": 0,
+      "is_default_name": true,
+      "segments": [
+        {
+          "id": "1388ae68-f026-498a-a5d7-9b411a550465",
+          "material_id": "a5403195-51d2-474d-af1d-91c631be662a",
+          "raw_segment_id": "66399ee9-60c3-4b31-9826-0cb583f17456",
+          "target_timerange": {
+            "start": 0,
+            "duration": 8400000
+          },
+          "source_timerange": {
+            "start": 0,
+            "duration": 8400000
+          },
+          "speed": 1,
+          "volume": 0,
+          "visible": true,
+          "reverse": false,
+          "clip": {
+            "alpha": 1,
+            "rotation": 0,
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "transform": {
+              "x": 0,
+              "y": 0
+            },
+            "flip": {
+              "horizontal": false,
+              "vertical": false
+            }
+          },
+          "render_index": 14000,
+          "track_render_index": 0,
+          "track_attribute": 0,
+          "extra_material_refs": [
+            "1f70d58c-f5fb-4fab-ab61-77e78a8cb4df",
+            "19610b0b-ccb0-40ad-b329-03d9b0f864b7",
+            "95ca5879-16dd-41ec-81ec-8b3810d6a0d0",
+            "fa2c4f5a-a38b-4c79-b59a-563ace34c6ea",
+            "f47d9f49-f1cd-478d-a512-ff3d26e8c8cb",
+            "c88683eb-063d-4ffd-bb27-0735fd9ff73a",
+            "8a9a36b6-3edb-4403-a258-feb36fa73b21"
+          ],
+          "common_keyframes": [],
+          "keyframe_refs": [],
+          "enable_adjust": true,
+          "enable_color_curves": true,
+          "enable_color_match_adjust": false,
+          "enable_color_wheels": true,
+          "enable_lut": true,
+          "enable_smart_color_adjust": false,
+          "is_loop": false,
+          "cartoon": false,
+          "intensifies_audio": false,
+          "last_nonzero_volume": 1,
+          "uniform_scale": {
+            "on": true,
+            "value": 1
+          },
+          "group_id": ""
+        },
+        {
+          "id": "21e9de3d-a1f4-47db-aab7-2d5e1a7fd597",
+          "material_id": "4f3eb1ec-07e6-4cb1-b975-69e6cbed181a",
+          "raw_segment_id": "66399ee9-60c3-4b31-9826-0cb583f17456",
+          "target_timerange": {
+            "start": 8400000,
+            "duration": 5600000
+          },
+          "source_timerange": {
+            "start": 0,
+            "duration": 5600000
+          },
+          "speed": 1,
+          "volume": 0,
+          "visible": true,
+          "reverse": false,
+          "clip": {
+            "alpha": 1,
+            "rotation": 0,
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "transform": {
+              "x": 0,
+              "y": 0
+            },
+            "flip": {
+              "horizontal": false,
+              "vertical": false
+            }
+          },
+          "render_index": 14000,
+          "track_render_index": 0,
+          "track_attribute": 0,
+          "extra_material_refs": [
+            "112d51de-6679-4ef5-a0a9-44d65cadb8a3",
+            "a7dbc4c0-6a47-455b-9258-d89d71d19d75",
+            "f108a488-dd5f-4a45-835e-8965e2b55390",
+            "d1fb2c5a-1740-4fc6-bffb-630232008c8b",
+            "5f4ff79b-b3d8-45bd-9c46-2def0485b5a4",
+            "f8e75049-4511-4aab-8cee-fe0f45f206f0",
+            "88246c04-1de5-4e9d-a49c-5d5472fa837f"
+          ],
+          "common_keyframes": [],
+          "keyframe_refs": [],
+          "enable_adjust": true,
+          "enable_color_curves": true,
+          "enable_color_match_adjust": false,
+          "enable_color_wheels": true,
+          "enable_lut": true,
+          "enable_smart_color_adjust": false,
+          "is_loop": false,
+          "cartoon": false,
+          "intensifies_audio": false,
+          "last_nonzero_volume": 1,
+          "uniform_scale": {
+            "on": true,
+            "value": 1
+          },
+          "group_id": ""
+        },
+        {
+          "id": "7f4cda41-f41c-4cca-b0b5-c46b43319a8f",
+          "material_id": "abdf4a26-7889-49eb-b262-3388f278e0ec",
+          "raw_segment_id": "66399ee9-60c3-4b31-9826-0cb583f17456",
+          "target_timerange": {
+            "start": 14000000,
+            "duration": 5200000
+          },
+          "source_timerange": {
+            "start": 0,
+            "duration": 5200000
+          },
+          "speed": 1,
+          "volume": 0,
+          "visible": true,
+          "reverse": false,
+          "clip": {
+            "alpha": 1,
+            "rotation": 0,
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "transform": {
+              "x": 0,
+              "y": 0
+            },
+            "flip": {
+              "horizontal": false,
+              "vertical": false
+            }
+          },
+          "render_index": 14000,
+          "track_render_index": 0,
+          "track_attribute": 0,
+          "extra_material_refs": [
+            "6adfca8d-85f2-4702-8cd5-6f43e3d1407c",
+            "7ae42394-d9fb-4599-9520-2cdce59d804d",
+            "4f189d6a-b0ad-4a36-9cc3-49740d3b4d15",
+            "1629d6a1-dfad-4a96-a32d-31c8a9f4f49b",
+            "47e6b789-b5ee-43f2-90ea-a85f00fd3133",
+            "0c0896e2-de7e-4b30-b0fd-12705efd45d1",
+            "daeaa027-a450-46ec-8955-d23f89ec45ab"
+          ],
+          "common_keyframes": [],
+          "keyframe_refs": [],
+          "enable_adjust": true,
+          "enable_color_curves": true,
+          "enable_color_match_adjust": false,
+          "enable_color_wheels": true,
+          "enable_lut": true,
+          "enable_smart_color_adjust": false,
+          "is_loop": false,
+          "cartoon": false,
+          "intensifies_audio": false,
+          "last_nonzero_volume": 1,
+          "uniform_scale": {
+            "on": true,
+            "value": 1
+          },
+          "group_id": ""
+        }
+      ]
+    },
+    {
+      "id": "0a7e9a3f-c5f8-459d-8621-d49909e1c477",
+      "type": "audio",
+      "name": "audio",
+      "attribute": 0,
+      "flag": 0,
+      "is_default_name": true,
+      "segments": [
+        {
+          "id": "4dec7bae-ed47-41a8-875b-5c95956958fe",
+          "material_id": "f1cb7a57-5907-4a5c-bb7a-4ce77b7cfa77",
+          "raw_segment_id": "0a7e9a3f-c5f8-459d-8621-d49909e1c477",
+          "target_timerange": {
+            "start": 0,
+            "duration": 19200000
+          },
+          "source_timerange": {
+            "start": 0,
+            "duration": 19200000
+          },
+          "speed": 1,
+          "volume": 1,
+          "visible": true,
+          "reverse": false,
+          "clip": null,
+          "render_index": 11000,
+          "track_render_index": 0,
+          "track_attribute": 0,
+          "extra_material_refs": [
+            "c3eb8d42-ba6b-4c1d-bf8e-1fe3f504c9ab",
+            "09816a25-60f7-4741-b756-8304e4a13af5",
+            "e5999999-7f32-4de5-a51b-5e36a0b8f3cb",
+            "87701ed3-b2a4-4729-bfc5-278e3c8eea23"
+          ],
+          "common_keyframes": [],
+          "keyframe_refs": []
+        }
+      ]
+    },
+    {
+      "id": "5d995d94-2617-4999-9518-0481e7e99072",
+      "type": "text",
+      "name": "text",
+      "attribute": 0,
+      "flag": 0,
+      "is_default_name": true,
+      "segments": [
+        {
+          "id": "75f9032e-5316-454a-8018-3a8fac5fc418",
+          "material_id": "7eb51c3f-b398-497b-a001-acda8584dc74",
+          "raw_segment_id": "5d995d94-2617-4999-9518-0481e7e99072",
+          "target_timerange": {
+            "start": 100000,
+            "duration": 600000
+          },
+          "source_timerange": {
+            "start": 0,
+            "duration": 600000
+          },
+          "speed": 1,
+          "volume": 1,
+          "visible": true,
+          "reverse": false,
+          "clip": {
+            "alpha": 1,
+            "rotation": 0,
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "transform": {
+              "x": 0,
+              "y": -0.56
+            },
+            "flip": {
+              "horizontal": false,
+              "vertical": false
+            }
+          },
+          "render_index": 15000,
+          "track_render_index": 0,
+          "track_attribute": 0,
+          "extra_material_refs": [
+            "1eee7c77-3e98-4d2e-ac05-885520dad966",
+            "2eeae52d-2882-4bea-b700-01180109845d",
+            "ffbb7f01-1676-4313-824b-a00d8f7615b9",
+            "e3088028-ac8f-4793-8414-757531577d29"
+          ],
+          "common_keyframes": [],
+          "keyframe_refs": []
+        },
+        {
+          "id": "e9a907ee-a7ab-4822-a295-ebebd046601b",
+          "material_id": "d8fefac0-dfc0-4ce3-bf80-ef6000d3e615",
+          "raw_segment_id": "5d995d94-2617-4999-9518-0481e7e99072",
+          "target_timerange": {
+            "start": 700000,
+            "duration": 500000
+          },
+          "source_timerange": {
+            "start": 0,
+            "duration": 500000
+          },
+          "speed": 1,
+          "volume": 1,
+          "visible": true,
+          "reverse": false,
+          "clip": {
+            "alpha": 1,
+            "rotation": 0,
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "transform": {
+              "x": 0,
+              "y": -0.56
+            },
+            "flip": {
+              "horizontal": false,
+              "vertical": false
+            }
+          },
+          "render_index": 15000,
+          "track_render_index": 0,
+          "track_attribute": 0,
+          "extra_material_refs": [
+            "25e4e5da-6881-4365-b34e-01b40e1972de",
+            "f218e4c1-43e1-460f-b429-4d2548b1a5d6",
+            "89d80cbc-ca35-4f54-b805-58b8154d6fc9",
+            "361d5fdf-d44e-43cc-8348-edfeeb09540c"
+          ],
+          "common_keyframes": [],
+          "keyframe_refs": []
+        },
+        {
+          "id": "7af37e40-0f74-4121-8fcc-0fb16bbf9dee",
+          "material_id": "e86aabf7-08d1-40b7-814a-3465258bc0b3",
+          "raw_segment_id": "5d995d94-2617-4999-9518-0481e7e99072",
+          "target_timerange": {
+            "start": 11000000,
+            "duration": 500000
+          },
+          "source_timerange": {
+            "start": 0,
+            "duration": 500000
+          },
+          "speed": 1,
+          "volume": 1,
+          "visible": true,
+          "reverse": false,
+          "clip": {
+            "alpha": 1,
+            "rotation": 0,
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "transform": {
+              "x": 0,
+              "y": -0.56
+            },
+            "flip": {
+              "horizontal": false,
+              "vertical": false
+            }
+          },
+          "render_index": 15000,
+          "track_render_index": 0,
+          "track_attribute": 0,
+          "extra_material_refs": [
+            "a31fb08a-7fe0-452b-83a7-f5e81f6bc004",
+            "ef1552d2-5e4e-4836-bbf3-a24640a7d730",
+            "ed7bbb3b-aa88-4496-bfc9-72f43021ee2d",
+            "c42751da-e2e4-4dfb-9310-b4e37694a9f5"
+          ],
+          "common_keyframes": [],
+          "keyframe_refs": []
+        },
+        {
+          "id": "eec35067-cd9b-4b5d-bfbd-311cb46b9203",
+          "material_id": "8e0961ea-181c-4393-8acb-be5e32945fa4",
+          "raw_segment_id": "5d995d94-2617-4999-9518-0481e7e99072",
+          "target_timerange": {
+            "start": 11500000,
+            "duration": 500000
+          },
+          "source_timerange": {
+            "start": 0,
+            "duration": 500000
+          },
+          "speed": 1,
+          "volume": 1,
+          "visible": true,
+          "reverse": false,
+          "clip": {
+            "alpha": 1,
+            "rotation": 0,
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "transform": {
+              "x": 0,
+              "y": -0.56
+            },
+            "flip": {
+              "horizontal": false,
+              "vertical": false
+            }
+          },
+          "render_index": 15000,
+          "track_render_index": 0,
+          "track_attribute": 0,
+          "extra_material_refs": [
+            "1283887a-1405-4fc1-b4e3-21388e21d925",
+            "4444582e-ee1c-49d2-8e2a-a29a7e402954",
+            "37d58adc-83a4-47dd-907d-2fbb7b3607ed",
+            "14257edc-1436-42eb-a301-26b125c30261"
+          ],
+          "common_keyframes": [],
+          "keyframe_refs": []
+        },
+        {
+          "id": "44742d33-bb04-49d2-aea9-b4cb47c305e5",
+          "material_id": "acc308de-1673-4ceb-ac37-196c06091c67",
+          "raw_segment_id": "5d995d94-2617-4999-9518-0481e7e99072",
+          "target_timerange": {
+            "start": 12000000,
+            "duration": 800000
+          },
+          "source_timerange": {
+            "start": 0,
+            "duration": 800000
+          },
+          "speed": 1,
+          "volume": 1,
+          "visible": true,
+          "reverse": false,
+          "clip": {
+            "alpha": 1,
+            "rotation": 0,
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "transform": {
+              "x": 0,
+              "y": -0.56
+            },
+            "flip": {
+              "horizontal": false,
+              "vertical": false
+            }
+          },
+          "render_index": 15000,
+          "track_render_index": 0,
+          "track_attribute": 0,
+          "extra_material_refs": [
+            "4c1faef2-6dce-4a87-be71-33009e8ccfe0",
+            "cdba8478-2e4a-4f2f-83c9-647b711ffcad",
+            "a6dd66fd-4ed1-4892-8a56-f5a23e5f0cc4",
+            "1b798114-a1de-4318-9ed4-e54fb8be4744"
+          ],
+          "common_keyframes": [],
+          "keyframe_refs": []
+        }
+      ]
+    }
+  ],
+  "extra_info": {},
+  "version": "4.0.0",
+  "new_version": "181.0.0",
+  "draft_type": 0,
+  "function_assistant_info": {},
+  "is_drop_frame_timecode": false,
+  "lyrics_effects": [],
+  "mixed_track_mode_on": false,
+  "smart_ads_info": {},
+  "uneven_animation_template_info": {},
+  "path": "/home/hatch/workspace/apex-agents/timecode-merge/la/CapCut/User Data/Projects/com.lveditor.draft/Breath-hold merged test (51)"
+}

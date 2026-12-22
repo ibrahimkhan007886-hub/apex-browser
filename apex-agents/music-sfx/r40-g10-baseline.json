@@ -1,0 +1,12 @@
+{
+  "admin/buildWindows": "ab860c498e0d50fd49c7e0dbeb7759fa",
+  "admin/extendLastWindowToAudio": "1aa6189893f9d40c2e02d045496c7973",
+  "admin/placeImageFile": "b67663f9c55a061b5b36643868050ab7",
+  "admin/createCapCutDraft": "e8774a8850d57973920cd23e5d0ab64b",
+  "admin/capcutVerifySceneTiming": "50b0eac6a74be57f131091ec15923528",
+  "team/buildWindows": "ab860c498e0d50fd49c7e0dbeb7759fa",
+  "team/extendLastWindowToAudio": "1aa6189893f9d40c2e02d045496c7973",
+  "team/placeImageFile": "b67663f9c55a061b5b36643868050ab7",
+  "team/createCapCutDraft": "e8774a8850d57973920cd23e5d0ab64b",
+  "team/capcutVerifySceneTiming": "50b0eac6a74be57f131091ec15923528"
+}

@@ -1,0 +1,97 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>render bench 3</title></head><body>
+<script>
+(function(){
+  function log(o){ console.log('BENCH' + JSON.stringify(o)); }
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  var W = 1920, H = 1080, N = 240;
+  var src = document.createElement('canvas'); src.width = 1920; src.height = 1080;
+  (function(){ var c = src.getContext('2d');
+    var g = c.createLinearGradient(0,0,1920,1080); g.addColorStop(0,'#ffffff'); g.addColorStop(1,'#eef2f7');
+    c.fillStyle = g; c.fillRect(0,0,1920,1080);
+    c.strokeStyle = '#2b6cb0'; c.lineWidth = 6; c.strokeRect(60,60,1800,960);
+    c.fillStyle = '#c53030'; c.font = '800 90px sans-serif'; c.textAlign = 'center';
+    c.fillText('RESPIRA NORMALMENTE', 960, 190);
+  })();
+  function drawScene(ctx, f){
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(src, 0, 0, W, H);
+    ctx.shadowColor = 'rgba(0,0,0,.95)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
+    ctx.font = '700 48px sans-serif'; ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'left';
+    ctx.fillText('La respiracion mas tranquila ' + (f % 8), 500, 930);
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  }
+  function makeCanvas(wrf){
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    if (wrf) c.getContext('2d', { willReadFrequently: true, desynchronized: true });
+    return c;
+  }
+  async function main(){
+    // Q0 — full 'allow' error text (which enum values are valid here?)
+    try { await VideoEncoder.isConfigSupported({ codec: 'avc1.640028', width: W, height: H, bitrate: 10000000, framerate: 30, hardwareAcceleration: 'allow' }); log({ test: 'Q0-allow', res: 'supported-call-ok' }); }
+    catch (e) { log({ test: 'Q0-allow', res: 'throw: ' + String(e && e.message || e) }); }
+
+    // Q1 — VideoFrame loop WITHOUT redraw, 3 repeats (stability)
+    var cv1 = makeCanvas(false); var cx1 = cv1.getContext('2d', { desynchronized: true }); drawScene(cx1, 0);
+    for (var rep = 0; rep < 3; rep++){
+      var t0 = performance.now();
+      for (var f = 0; f < N; f++){ var vf = new VideoFrame(cv1, { timestamp: Math.round(f * 33333) }); vf.close(); }
+      log({ test: 'Q1-videoframe-no-redraw', rep: rep, msPerFrame: +((performance.now() - t0) / N).toFixed(2) });
+    }
+    // Q2 — VideoFrame loop WITH redraw per frame (real pipeline shape)
+    var cv2 = makeCanvas(false); var cx2 = cv2.getContext('2d', { desynchronized: true });
+    t0 = performance.now();
+    for (var f2 = 0; f2 < N; f2++){ drawScene(cx2, f2); var vf2 = new VideoFrame(cv2, { timestamp: Math.round(f2 * 33333) }); vf2.close(); }
+    log({ test: 'Q2-videoframe-with-redraw', msPerFrame: +((performance.now() - t0) / N).toFixed(2) });
+    // Q2b — same, willReadFrequently canvas
+    var cv2b = makeCanvas(true); var cx2b = cv2b.getContext('2d', { desynchronized: true });
+    t0 = performance.now();
+    for (var f2b = 0; f2b < N; f2b++){ drawScene(cx2b, f2b); var vf2b = new VideoFrame(cv2b, { timestamp: Math.round(f2b * 33333) }); vf2b.close(); }
+    log({ test: 'Q2b-videoframe-with-redraw-wrf', msPerFrame: +((performance.now() - t0) / N).toFixed(2) });
+
+    function encodeTest(hwMode, codec, wrf, drawPerFrame){
+      return new Promise(function(resolve){
+        var bytes = 0, chunks = 0, encErr = null, stoppedAt = -1;
+        var enc = new VideoEncoder({
+          output: function(ch){ bytes += ch.byteLength; chunks++; },
+          error: function(e){ encErr = e; }
+        });
+        var cv = makeCanvas(wrf);
+        var cx = cv.getContext('2d', { desynchronized: true });
+        try { enc.configure({ codec: codec, width: W, height: H, bitrate: 10000000, framerate: 30, hardwareAcceleration: hwMode }); }
+        catch (e) { resolve({ mode: hwMode, codec: codec, wrf: wrf, error: 'configure-fail: ' + String(e && e.message || e).slice(0, 110) }); return; }
+        var s = performance.now();
+        (function step(f3){
+          if (f3 >= N || encErr) { finish(); return; }
+          try {
+            if (drawPerFrame) drawScene(cx, f3); else if (f3 === 0) drawScene(cx, 0);
+            var v = new VideoFrame(cv, { timestamp: Math.round(f3 * 33333) });
+            enc.encode(v, { keyFrame: f3 % 60 === 0 });
+            v.close();
+          } catch (e) { stoppedAt = f3; encErr = encErr || e; finish(); return; }
+          if (f3 % 30 === 0) { setTimeout(function(){ step(f3 + 1); }, 0); } else { step(f3 + 1); }
+        })(0);
+        function finish(){
+          enc.flush().then(function(){
+            var ms = performance.now() - s;
+            try { enc.close(); } catch (e) {}
+            resolve({ mode: hwMode, codec: codec, wrf: wrf, drawPerFrame: drawPerFrame, msPerFrame: +(ms / N).toFixed(2), fps: +(N / (ms / 1000)).toFixed(1), chunks: chunks, bytes: bytes, stoppedAt: stoppedAt, error: encErr ? String(encErr && encErr.message || encErr).slice(0, 110) : null });
+          }).catch(function(e){ resolve({ mode: hwMode, codec: codec, wrf: wrf, error: 'flush-fail: ' + String(e && e.message || e).slice(0, 110) }); });
+        }
+      });
+    }
+    // Q3 — encode corrected codec, software (only supported mode here), static canvas
+    log({ test: 'Q3-encode-640028-sw-static', res: await encodeTest('prefer-software', 'avc1.640028', false, false) });
+    // Q4 — combined real pipeline: draw per frame + encode, software, corrected codec
+    log({ test: 'Q4-combined-sw-draw', res: await encodeTest('prefer-software', 'avc1.640028', false, true) });
+    // Q5 — combined, willReadFrequently canvas
+    log({ test: 'Q5-combined-sw-draw-wrf', res: await encodeTest('prefer-software', 'avc1.640028', true, true) });
+    // Q6 — old codec at 720p (where 3.1 is valid) — sanity: does old codec work at all here?
+    try {
+      var sup720 = await VideoEncoder.isConfigSupported({ codec: 'avc1.42001f', width: 1280, height: 720, bitrate: 6000000, framerate: 30 });
+      log({ test: 'Q6-old-codec-720p', supported: !!sup720.supported });
+    } catch (e) { log({ test: 'Q6-old-codec-720p', error: String(e && e.message || e).slice(0, 100) }); }
+    log({ test: 'DONE' });
+  }
+  main().catch(function(e){ log({ test: 'ERROR', error: String(e && e.message || e) }); });
+})();
+</script></body></html>

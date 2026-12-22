@@ -1,0 +1,8 @@
+
+EFFECTS IN THIS DRAFT (APEX -> CapCut, same-to-same where CapCut has the effect):
+- Intro animations (scene entrance): 3 — Scene 1 slowfade -> Fade In; Scene 2 slowfade -> Fade In; Scene 3 slowfade -> Fade In
+- Cross-clip transitions: 0
+- Scene effects (effect track): 0
+- Motion / Ken Burns / colour-grade keyframe lists on clips: 0
+- Text overlay: none
+NOT TRANSFERRED: none — every APEX effect on these scenes has a CapCut equivalent in this draft.

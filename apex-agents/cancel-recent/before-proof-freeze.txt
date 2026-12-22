@@ -1,0 +1,108 @@
+FAIL admin S literal has recentProjects:[] 
+FAIL admin Home has Recent Projects card + list 
+FAIL admin Cancel handler calls cancelCurrentProject (no inline old chain) 
+FAIL admin closeEditor is fail-safe (every step guarded) 
+FAIL admin stopPreview guards tpPlay lookup 
+FAIL admin renderProjectLists guards projList + null-safe images 
+FAIL admin toast guards missing toast element 
+FAIL admin exportJobDone records completed only on done 
+FAIL admin showPageForSection refreshes Recent on Home 
+PASS admin cancel never deletes: S.projects.splice count is 0 
+FAIL admin cancelCurrentProject has no splice / no projects wipe 
+FAIL admin new Recent UI is English-only (no Devanagari) 
+PASS admin patch.py exists and writes index.html only (no main.js write) 
+PASS admin G10 buildWindows unchanged 
+PASS admin G10 placeImageFile unchanged 
+PASS admin G10 extendLastWindowToAudio unchanged 
+PASS admin G10 buildCapChunks unchanged 
+PASS admin G10 createCapCutDraft unchanged 
+PASS admin index.html inline scripts syntax (4 blocks) 
+FAIL admin new functions exist in source 
+PASS admin B1 healthy cancel: no handler error 
+PASS admin B1 healthy cancel: editor closed 
+PASS admin B1 healthy cancel: Home shown 
+PASS admin B1 healthy cancel: toast confirms "Project cancelled — back to Home. Saved projects are untouched."
+FAIL admin B1 healthy cancel: recorded as cancelled []
+FAIL admin B1 healthy cancel: working state cleared (project/images/windows) {"rp":[],"proj":{"id":"p1","name":"Alpha Project","created":"10:00:00","renderURL":null,"res":"720","aspect":"16:9","extraMedia":[]},"imgs":1,"wins":1,"projects":2,"last":"p1"}
+PASS admin B1 healthy cancel: saved projects intact (2, lastProjectId kept) {"rp":[],"proj":{"id":"p1","name":"Alpha Project","created":"10:00:00","renderURL":null,"res":"720","aspect":"16:9","extraMedia":[]},"imgs":1,"wins":1,"projects":2,"last":"p1"}
+PASS admin B2 decline: no error, editor still open 
+PASS admin B2 decline: nothing recorded, nothing cleared {"proj":"p1","recent":0,"imgs":1}
+FAIL admin B3 EDHIST undefined: still closes + Home + toast Cannot read properties of undefined (reading 'undo')
+FAIL admin B4 tpPlay missing: still closes + Home + toast Cannot set properties of null (setting 'textContent')
+FAIL admin B5 projList missing: still closes + Home + toast Cannot set properties of null (setting 'innerHTML')
+FAIL admin B6 null image entry: still closes + Home + toast Cannot read properties of null (reading 'status')
+PASS admin B7 mid-render: closes + Home + toast, render untouched {"job":"rendering","rq":true,"jobs":1}
+PASS admin B8 mid-preview: preview stopped + editor closed 
+PASS admin B9 no project: still closes + Home + toast 
+FAIL admin B10 recent: cancelled project listed 
+FAIL admin B10 recent: completed project listed 
+FAIL admin B11 recent: Open button exists for cancelled project 
+FAIL admin B11 recent: click opens the project (S.project + lastProjectId) 
+FAIL admin B11 recent: click shows the editor 
+FAIL admin B12 exportJobDone(done): project recorded completed []
+PASS admin B12 exportJobDone(failed): NOT recorded as completed []
+FAIL admin B12 renderURL derives Completed without a hook call 
+FAIL admin B14 dedupe: cancel twice = one entry []
+FAIL admin B14 dedupe: cancel then complete = one entry, completed wins []
+PASS admin B15 backProject reopens the cancelled project {"proj":"p1"}
+PASS admin B16 Home refresh: list empty before showPage 
+FAIL admin B16 Home refresh: list filled after showPage 
+FAIL team S literal has recentProjects:[] 
+FAIL team Home has Recent Projects card + list 
+FAIL team Cancel handler calls cancelCurrentProject (no inline old chain) 
+FAIL team closeEditor is fail-safe (every step guarded) 
+FAIL team stopPreview guards tpPlay lookup 
+FAIL team renderProjectLists guards projList + null-safe images 
+FAIL team toast guards missing toast element 
+FAIL team exportJobDone records completed only on done 
+FAIL team showPageForSection refreshes Recent on Home 
+PASS team cancel never deletes: S.projects.splice count is 0 
+FAIL team cancelCurrentProject has no splice / no projects wipe 
+FAIL team new Recent UI is English-only (no Devanagari) 
+PASS team patch.py exists and writes index.html only (no main.js write) 
+PASS team G10 buildWindows unchanged 
+PASS team G10 placeImageFile unchanged 
+PASS team G10 extendLastWindowToAudio unchanged 
+PASS team G10 buildCapChunks unchanged 
+PASS team G10 createCapCutDraft unchanged 
+PASS team index.html inline scripts syntax (4 blocks) 
+FAIL team new functions exist in source 
+PASS team B1 healthy cancel: no handler error 
+PASS team B1 healthy cancel: editor closed 
+PASS team B1 healthy cancel: Home shown 
+PASS team B1 healthy cancel: toast confirms "Project cancelled — back to Home. Saved projects are untouched."
+FAIL team B1 healthy cancel: recorded as cancelled []
+FAIL team B1 healthy cancel: working state cleared (project/images/windows) {"rp":[],"proj":{"id":"p1","name":"Alpha Project","created":"10:00:00","renderURL":null,"res":"720","aspect":"16:9","extraMedia":[]},"imgs":1,"wins":1,"projects":2,"last":"p1"}
+PASS team B1 healthy cancel: saved projects intact (2, lastProjectId kept) {"rp":[],"proj":{"id":"p1","name":"Alpha Project","created":"10:00:00","renderURL":null,"res":"720","aspect":"16:9","extraMedia":[]},"imgs":1,"wins":1,"projects":2,"last":"p1"}
+PASS team B2 decline: no error, editor still open 
+PASS team B2 decline: nothing recorded, nothing cleared {"proj":"p1","recent":0,"imgs":1}
+FAIL team B3 EDHIST undefined: still closes + Home + toast Cannot read properties of undefined (reading 'undo')
+FAIL team B4 tpPlay missing: still closes + Home + toast Cannot set properties of null (setting 'textContent')
+FAIL team B5 projList missing: still closes + Home + toast Cannot set properties of null (setting 'innerHTML')
+FAIL team B6 null image entry: still closes + Home + toast Cannot read properties of null (reading 'status')
+PASS team B7 mid-render: closes + Home + toast, render untouched {"job":"rendering","rq":true,"jobs":1}
+PASS team B8 mid-preview: preview stopped + editor closed 
+PASS team B9 no project: still closes + Home + toast 
+FAIL team B10 recent: cancelled project listed 
+FAIL team B10 recent: completed project listed 
+FAIL team B11 recent: Open button exists for cancelled project 
+FAIL team B11 recent: click opens the project (S.project + lastProjectId) 
+FAIL team B11 recent: click shows the editor 
+FAIL team B12 exportJobDone(done): project recorded completed []
+PASS team B12 exportJobDone(failed): NOT recorded as completed []
+FAIL team B12 renderURL derives Completed without a hook call 
+FAIL team B14 dedupe: cancel twice = one entry []
+FAIL team B14 dedupe: cancel then complete = one entry, completed wins []
+PASS team B15 backProject reopens the cancelled project {"proj":"p1"}
+PASS team B16 Home refresh: list empty before showPage 
+FAIL team B16 Home refresh: list filled after showPage 
+FAIL G2 parity: recordRecentProject identical in both builds 
+FAIL G2 parity: renderRecentProjects identical in both builds 
+FAIL G2 parity: cancelCurrentProject identical in both builds 
+PASS G2 parity: closeEditor identical in both builds 
+PASS G2 parity: stopPreview identical in both builds 
+PASS G2 parity: renderProjectLists identical in both builds 
+PASS G2 parity: toast identical in both builds 
+FAIL G2 parity: Recent Projects card HTML identical in both builds 
+
+46 PASS, 60 FAIL (BASELINE/FREEZE run — M25 failures here are the before-proof)

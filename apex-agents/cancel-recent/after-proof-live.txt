@@ -1,0 +1,108 @@
+PASS apex-admin-build S literal has recentProjects:[] 
+PASS apex-admin-build Home has Recent Projects card + list 
+PASS apex-admin-build Cancel handler calls cancelCurrentProject (no inline old chain) 
+PASS apex-admin-build closeEditor is fail-safe (every step guarded) 
+PASS apex-admin-build stopPreview guards tpPlay lookup 
+PASS apex-admin-build renderProjectLists guards projList + null-safe images 
+PASS apex-admin-build toast guards missing toast element 
+PASS apex-admin-build exportJobDone records completed only on done 
+PASS apex-admin-build showPageForSection refreshes Recent on Home 
+PASS apex-admin-build cancel never deletes: S.projects.splice count is 0 
+PASS apex-admin-build cancelCurrentProject has no splice / no projects wipe 
+PASS apex-admin-build new Recent UI is English-only (no Devanagari) 
+PASS apex-admin-build patch.py exists and writes index.html only (no main.js write) 
+PASS apex-admin-build G10 buildWindows unchanged 
+PASS apex-admin-build G10 placeImageFile unchanged 
+PASS apex-admin-build G10 extendLastWindowToAudio unchanged 
+PASS apex-admin-build G10 buildCapChunks unchanged 
+PASS apex-admin-build G10 createCapCutDraft unchanged 
+PASS apex-admin-build index.html inline scripts syntax (4 blocks) 
+PASS apex-admin-build new functions exist in source 
+PASS apex-admin-build B1 healthy cancel: no handler error 
+PASS apex-admin-build B1 healthy cancel: editor closed 
+PASS apex-admin-build B1 healthy cancel: Home shown 
+PASS apex-admin-build B1 healthy cancel: toast confirms "Project cancelled — back to Home. Saved projects are untouched."
+PASS apex-admin-build B1 healthy cancel: recorded as cancelled ["p1:cancelled","p2:completed"]
+PASS apex-admin-build B1 healthy cancel: working state cleared (project/images/windows) {"rp":["p1:cancelled","p2:completed"],"proj":null,"imgs":0,"wins":0,"projects":2,"last":"p1"}
+PASS apex-admin-build B1 healthy cancel: saved projects intact (2, lastProjectId kept) {"rp":["p1:cancelled","p2:completed"],"proj":null,"imgs":0,"wins":0,"projects":2,"last":"p1"}
+PASS apex-admin-build B2 decline: no error, editor still open 
+PASS apex-admin-build B2 decline: nothing recorded, nothing cleared {"proj":"p1","recent":0,"imgs":1}
+PASS apex-admin-build B3 EDHIST undefined: still closes + Home + toast 
+PASS apex-admin-build B4 tpPlay missing: still closes + Home + toast 
+PASS apex-admin-build B5 projList missing: still closes + Home + toast 
+PASS apex-admin-build B6 null image entry: still closes + Home + toast 
+PASS apex-admin-build B7 mid-render: closes + Home + toast, render untouched {"job":"rendering","rq":true,"jobs":1}
+PASS apex-admin-build B8 mid-preview: preview stopped + editor closed 
+PASS apex-admin-build B9 no project: still closes + Home + toast 
+PASS apex-admin-build B10 recent: cancelled project listed <div class="proj"><b>Alpha Project</b><span>Cancelled · 10:00:00</span><span class="chip"><b>Cancelled</b></span><button class="btn small gold" data-recent-open="p1">↩ Open</button></div><div class="p
+PASS apex-admin-build B10 recent: completed project listed <div class="proj"><b>Alpha Project</b><span>Cancelled · 10:00:00</span><span class="chip"><b>Cancelled</b></span><button class="btn small gold" data-recent-open="p1">↩ Open</button></div><div class="p
+PASS apex-admin-build B11 recent: Open button exists for cancelled project 
+PASS apex-admin-build B11 recent: click opens the project (S.project + lastProjectId) 
+PASS apex-admin-build B11 recent: click shows the editor 
+PASS apex-admin-build B12 exportJobDone(done): project recorded completed ["p2:completed"]
+PASS apex-admin-build B12 exportJobDone(failed): NOT recorded as completed ["p2:completed"]
+PASS apex-admin-build B12 renderURL derives Completed without a hook call 
+PASS apex-admin-build B14 dedupe: cancel twice = one entry [{"id":"p1","name":"Alpha Project","created":"10:00:00","status":"cancelled","renderURL":null,"at":"5:37:26 PM"}]
+PASS apex-admin-build B14 dedupe: cancel then complete = one entry, completed wins [{"id":"p1","name":"Alpha Project","created":"10:00:00","status":"completed","renderURL":"blob:vid1","at":"5:37:26 PM"}]
+PASS apex-admin-build B15 backProject reopens the cancelled project {"proj":"p1"}
+PASS apex-admin-build B16 Home refresh: list empty before showPage 
+PASS apex-admin-build B16 Home refresh: list filled after showPage 
+PASS apex-team-build S literal has recentProjects:[] 
+PASS apex-team-build Home has Recent Projects card + list 
+PASS apex-team-build Cancel handler calls cancelCurrentProject (no inline old chain) 
+PASS apex-team-build closeEditor is fail-safe (every step guarded) 
+PASS apex-team-build stopPreview guards tpPlay lookup 
+PASS apex-team-build renderProjectLists guards projList + null-safe images 
+PASS apex-team-build toast guards missing toast element 
+PASS apex-team-build exportJobDone records completed only on done 
+PASS apex-team-build showPageForSection refreshes Recent on Home 
+PASS apex-team-build cancel never deletes: S.projects.splice count is 0 
+PASS apex-team-build cancelCurrentProject has no splice / no projects wipe 
+PASS apex-team-build new Recent UI is English-only (no Devanagari) 
+PASS apex-team-build patch.py exists and writes index.html only (no main.js write) 
+PASS apex-team-build G10 buildWindows unchanged 
+PASS apex-team-build G10 placeImageFile unchanged 
+PASS apex-team-build G10 extendLastWindowToAudio unchanged 
+PASS apex-team-build G10 buildCapChunks unchanged 
+PASS apex-team-build G10 createCapCutDraft unchanged 
+PASS apex-team-build index.html inline scripts syntax (4 blocks) 
+PASS apex-team-build new functions exist in source 
+PASS apex-team-build B1 healthy cancel: no handler error 
+PASS apex-team-build B1 healthy cancel: editor closed 
+PASS apex-team-build B1 healthy cancel: Home shown 
+PASS apex-team-build B1 healthy cancel: toast confirms "Project cancelled — back to Home. Saved projects are untouched."
+PASS apex-team-build B1 healthy cancel: recorded as cancelled ["p1:cancelled","p2:completed"]
+PASS apex-team-build B1 healthy cancel: working state cleared (project/images/windows) {"rp":["p1:cancelled","p2:completed"],"proj":null,"imgs":0,"wins":0,"projects":2,"last":"p1"}
+PASS apex-team-build B1 healthy cancel: saved projects intact (2, lastProjectId kept) {"rp":["p1:cancelled","p2:completed"],"proj":null,"imgs":0,"wins":0,"projects":2,"last":"p1"}
+PASS apex-team-build B2 decline: no error, editor still open 
+PASS apex-team-build B2 decline: nothing recorded, nothing cleared {"proj":"p1","recent":0,"imgs":1}
+PASS apex-team-build B3 EDHIST undefined: still closes + Home + toast 
+PASS apex-team-build B4 tpPlay missing: still closes + Home + toast 
+PASS apex-team-build B5 projList missing: still closes + Home + toast 
+PASS apex-team-build B6 null image entry: still closes + Home + toast 
+PASS apex-team-build B7 mid-render: closes + Home + toast, render untouched {"job":"rendering","rq":true,"jobs":1}
+PASS apex-team-build B8 mid-preview: preview stopped + editor closed 
+PASS apex-team-build B9 no project: still closes + Home + toast 
+PASS apex-team-build B10 recent: cancelled project listed <div class="proj"><b>Alpha Project</b><span>Cancelled · 10:00:00</span><span class="chip"><b>Cancelled</b></span><button class="btn small gold" data-recent-open="p1">↩ Open</button></div><div class="p
+PASS apex-team-build B10 recent: completed project listed <div class="proj"><b>Alpha Project</b><span>Cancelled · 10:00:00</span><span class="chip"><b>Cancelled</b></span><button class="btn small gold" data-recent-open="p1">↩ Open</button></div><div class="p
+PASS apex-team-build B11 recent: Open button exists for cancelled project 
+PASS apex-team-build B11 recent: click opens the project (S.project + lastProjectId) 
+PASS apex-team-build B11 recent: click shows the editor 
+PASS apex-team-build B12 exportJobDone(done): project recorded completed ["p2:completed"]
+PASS apex-team-build B12 exportJobDone(failed): NOT recorded as completed ["p2:completed"]
+PASS apex-team-build B12 renderURL derives Completed without a hook call 
+PASS apex-team-build B14 dedupe: cancel twice = one entry [{"id":"p1","name":"Alpha Project","created":"10:00:00","status":"cancelled","renderURL":null,"at":"5:37:26 PM"}]
+PASS apex-team-build B14 dedupe: cancel then complete = one entry, completed wins [{"id":"p1","name":"Alpha Project","created":"10:00:00","status":"completed","renderURL":"blob:vid1","at":"5:37:26 PM"}]
+PASS apex-team-build B15 backProject reopens the cancelled project {"proj":"p1"}
+PASS apex-team-build B16 Home refresh: list empty before showPage 
+PASS apex-team-build B16 Home refresh: list filled after showPage 
+PASS G2 parity: recordRecentProject identical in both builds 
+PASS G2 parity: renderRecentProjects identical in both builds 
+PASS G2 parity: cancelCurrentProject identical in both builds 
+PASS G2 parity: closeEditor identical in both builds 
+PASS G2 parity: stopPreview identical in both builds 
+PASS G2 parity: renderProjectLists identical in both builds 
+PASS G2 parity: toast identical in both builds 
+PASS G2 parity: Recent Projects card HTML identical in both builds 
+
+106 PASS, 0 FAIL

@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "@andresaya/edge-tts": "^1.9.1",
+    "https-proxy-agent": "^9.1.0"
+  }
+}

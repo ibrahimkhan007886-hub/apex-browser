@@ -1,0 +1,69 @@
+{
+ "author": "Ibrahim Khan",
+ "build": {
+  "appId": "com.ibrahimkhan.apexaimedia.team",
+  "files": [
+   "main.js",
+   "gemini-resolver.js",
+   "preload.js",
+   "team-auth.js",
+   "edge-tts.js",
+   "index.html",
+   "README-HINDI.txt",
+   "icon.ico",
+   "icon.png",
+   "assets/music/**",
+   "assets/sfx/**",
+   "assets/doctor-ref/**",
+   "assets/dark-renaissance/**",
+   "assets/vintage-graphic-novel/**",
+   "assets/reality-3d/**",
+   "assets/crimson-renaissance/**",
+   "assets/ink-stickman/**",
+   "assets/cinematic-history/**",
+   "assets/ember-ink/**",
+   "assets/bg-remove/**",
+   "update.json",
+   "telemetry.json",
+   "icon-team.ico",
+   "icon-team.png",
+   "assets/apex-mark.png",
+   "assets/apex-logo.png"
+  ],
+  "nsis": {
+   "allowToChangeInstallationDirectory": true,
+   "createDesktopShortcut": true,
+   "createStartMenuShortcut": true,
+   "oneClick": false,
+   "shortcutName": "APEX AI MEDIA Team"
+  },
+  "productName": "APEX AI MEDIA Team",
+  "win": {
+   "icon": "icon-team.ico",
+   "target": [
+    "portable"
+   ],
+   "signAndEditExecutable": false,
+   "verifyUpdateCodeSignature": false
+  }
+ },
+ "dependencies": {
+  "@andresaya/edge-tts": "^1.9.1",
+  "electron-store": "^8.2.0",
+  "form-data": "^4.0.0"
+ },
+ "description": "APEX AI MEDIA by Ibrahim Khan \u2014 desktop app (Electron, WAPCut Studio style). Audio -> transcript -> image prompts -> bulk images -> video.",
+ "devDependencies": {
+  "electron": "^33.0.0",
+  "electron-builder": "^25.1.8"
+ },
+ "license": "UNLICENSED",
+ "main": "main.js",
+ "name": "apex-ai-media",
+ "scripts": {
+  "build": "electron-builder --win",
+  "pack": "electron-builder --win --dir",
+  "start": "electron ."
+ },
+ "version": "1.0.27"
+}

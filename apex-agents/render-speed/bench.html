@@ -1,0 +1,144 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>render bench</title></head><body>
+<script>
+(function(){
+  function log(o){ console.log('BENCH' + JSON.stringify(o)); }
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  var W = 1920, H = 1080, N = 240;
+  // Test source image: whiteboard-like scene (gradient + shapes + text), drawn once.
+  var src = document.createElement('canvas'); src.width = 1920; src.height = 1080;
+  (function(){ var c = src.getContext('2d');
+    var g = c.createLinearGradient(0,0,1920,1080); g.addColorStop(0,'#ffffff'); g.addColorStop(1,'#eef2f7');
+    c.fillStyle = g; c.fillRect(0,0,1920,1080);
+    c.strokeStyle = '#2b6cb0'; c.lineWidth = 6; c.strokeRect(60,60,1800,960);
+    c.fillStyle = '#c53030'; c.font = '800 90px sans-serif'; c.textAlign = 'center';
+    c.fillText('RESPIRA NORMALMENTE', 960, 190);
+    c.strokeStyle = '#222'; c.lineWidth = 4;
+    c.beginPath(); c.arc(960, 580, 190, 0, Math.PI*2); c.stroke();
+    c.beginPath(); c.moveTo(500, 800); c.lineTo(960, 500); c.lineTo(1420, 800); c.closePath(); c.stroke();
+    c.fillStyle = '#2b6cb0'; c.font = '700 44px sans-serif';
+    c.fillText('Oxigeno', 500, 880); c.fillText('Diafragma', 960, 880); c.fillText('Calma', 1420, 880);
+  })();
+  var WORDS = ['La','respiracion','mas','tranquila,','la','sensacion','de','relajacion'];
+  var HL = '#FFD21F', CAPC = '#FFFFFF';
+
+  function drawCaptionCurrent(ctx, activeWord){
+    // Mimics drawRenderFrame caption block: shadow + per-word fillText, 2 lines.
+    ctx.textAlign = 'left';
+    ctx.shadowColor = 'rgba(0,0,0,.95)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
+    ctx.font = '700 48px sans-serif';
+    var lines = [['La','respiracion','mas','tranquila,'], ['la','sensacion','de','relajacion']];
+    var lh = 62, y0 = 860, wIx = 0;
+    lines.forEach(function(ln, li){
+      var lw = 0; ln.forEach(function(wd){ lw += ctx.measureText(wd + ' ').width; });
+      var x = 960 - lw / 2;
+      ln.forEach(function(wd){
+        ctx.fillStyle = (wIx === activeWord) ? HL : CAPC;
+        ctx.fillText(wd, x, y0 + lh * (li + 1));
+        x += ctx.measureText(wd + ' ').width; wIx++;
+      });
+    });
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  }
+  function buildCaptionCanvas(activeWord){
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = 220;
+    var c = cv.getContext('2d');
+    // Caption block sits at y0=860 in frame coords; draw it at y=0 inside this canvas.
+    c.translate(0, -860);
+    drawCaptionCurrent(c, activeWord);
+    return cv;
+  }
+
+  async function main(){
+    var res = { cores: navigator.hardwareConcurrency || 0, W: W, H: H, frames: N };
+    // T0 — encoder probes
+    try {
+      var cfg = { codec: 'avc1.42001f', width: W, height: H, bitrate: 10000000, framerate: 30 };
+      var ph = await VideoEncoder.isConfigSupported(Object.assign({}, cfg, { hardwareAcceleration: 'prefer-hardware' }));
+      var rh = await VideoEncoder.isConfigSupported(Object.assign({}, cfg, { hardwareAcceleration: 'require-hardware' }));
+      var ps = await VideoEncoder.isConfigSupported(Object.assign({}, cfg, { hardwareAcceleration: 'prefer-software' }));
+      var df = await VideoEncoder.isConfigSupported(cfg);
+      res.probe = { preferHardware: !!ph.supported, requireHardware: !!rh.supported, preferSoftware: !!ps.supported, default: !!df.supported };
+    } catch (e) { res.probe = { error: String(e && e.message || e) }; }
+    log({ test: 'T0-probe', res: res.probe, cores: res.cores });
+
+    var canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext('2d', { desynchronized: true });
+    var capCv = buildCaptionCanvas(3);
+
+    function drawBase(filter){
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+      ctx.filter = filter || 'none';
+      ctx.drawImage(src, 0, 0, W, H);
+      ctx.filter = 'none';
+    }
+    // T1 — draw current (image + shadow caption per frame)
+    var t0 = performance.now();
+    for (var f = 0; f < N; f++){ drawBase('none'); drawCaptionCurrent(ctx, f % 8); }
+    log({ test: 'T1-draw-current', msPerFrame: +((performance.now() - t0) / N).toFixed(2), fps: +((N / ((performance.now() - t0) / 1000)).toFixed(1)) });
+    // T2 — draw with a grading filter on the image (effect/grading active)
+    t0 = performance.now();
+    for (var f2 = 0; f2 < N; f2++){ drawBase('brightness(1.06) saturate(1.1) contrast(1.02)'); drawCaptionCurrent(ctx, f2 % 8); }
+    log({ test: 'T2-draw-with-filter', msPerFrame: +((performance.now() - t0) / N).toFixed(2), fps: +((N / ((performance.now() - t0) / 1000)).toFixed(1)) });
+    // T3 — draw with caption-canvas cache (the fix): image + one drawImage of cached caption
+    t0 = performance.now();
+    for (var f3 = 0; f3 < N; f3++){ drawBase('none'); ctx.drawImage(capCv, 0, 860); }
+    log({ test: 'T3-draw-caption-cached', msPerFrame: +((performance.now() - t0) / N).toFixed(2), fps: +((N / ((performance.now() - t0) / 1000)).toFixed(1)) });
+    // T4 — VideoFrame(canvas) copy cost only
+    drawBase('none'); drawCaptionCurrent(ctx, 3);
+    t0 = performance.now();
+    for (var f4 = 0; f4 < N; f4++){ var vf = new VideoFrame(canvas, { timestamp: Math.round(f4 * 33333) }); vf.close(); }
+    log({ test: 'T4-videoframe-copy', msPerFrame: +((performance.now() - t0) / N).toFixed(2), fps: +((N / ((performance.now() - t0) / 1000)).toFixed(1)) });
+
+    function encodeTest(hwMode){
+      return new Promise(function(resolve){
+        var bytes = 0, chunks = 0, encErr = null;
+        var enc = new VideoEncoder({
+          output: function(ch){ bytes += ch.byteLength; chunks++; },
+          error: function(e){ encErr = e; }
+        });
+        try { enc.configure({ codec: 'avc1.42001f', width: W, height: H, bitrate: 10000000, framerate: 30, hardwareAcceleration: hwMode }); }
+        catch (e) { resolve({ mode: hwMode, error: 'configure-fail: ' + String(e && e.message || e) }); return; }
+        var s = performance.now();
+        for (var f5 = 0; f5 < N; f5++){
+          var v = new VideoFrame(canvas, { timestamp: Math.round(f5 * 33333) });
+          enc.encode(v, { keyFrame: f5 % 60 === 0 });
+          v.close();
+        }
+        enc.flush().then(function(){
+          var ms = performance.now() - s;
+          try { enc.close(); } catch (e) {}
+          resolve({ mode: hwMode, msPerFrame: +(ms / N).toFixed(2), fps: +(N / (ms / 1000)).toFixed(1), chunks: chunks, bytes: bytes, error: encErr ? String(encErr) : null });
+        }).catch(function(e){ resolve({ mode: hwMode, error: 'flush-fail: ' + String(e && e.message || e) }); });
+      });
+    }
+    // T5 — encode prefer-hardware (static canvas: pure encode throughput)
+    log({ test: 'T5-encode-prefer-hardware', res: await encodeTest('prefer-hardware') });
+    // T6 — encode prefer-software
+    log({ test: 'T6-encode-prefer-software', res: await encodeTest('prefer-software') });
+
+    // T7 — combined current pipeline: draw (shadow caption) + encode per frame
+    async function combined(useCache, hwMode){
+      var bytes = 0, encErr = null;
+      var enc = new VideoEncoder({ output: function(ch){ bytes += ch.byteLength; }, error: function(e){ encErr = e; } });
+      enc.configure({ codec: 'avc1.42001f', width: W, height: H, bitrate: 10000000, framerate: 30, hardwareAcceleration: hwMode });
+      var s = performance.now();
+      for (var f6 = 0; f6 < N; f6++){
+        if (useCache){ drawBase('none'); ctx.drawImage(capCv, 0, 860); }
+        else { drawBase('none'); drawCaptionCurrent(ctx, f6 % 8); }
+        var v2 = new VideoFrame(canvas, { timestamp: Math.round(f6 * 33333) });
+        enc.encode(v2, { keyFrame: f6 % 60 === 0 });
+        v2.close();
+        if (enc.encodeQueueSize > 12) await sleep(0);
+      }
+      await enc.flush();
+      var ms = performance.now() - s;
+      try { enc.close(); } catch (e) {}
+      return { msPerFrame: +(ms / N).toFixed(2), fps: +(N / (ms / 1000)).toFixed(1), bytes: bytes, error: encErr ? String(encErr) : null };
+    }
+    log({ test: 'T7-combined-current', res: await combined(false, 'prefer-hardware') });
+    log({ test: 'T8-combined-caption-cached', res: await combined(true, 'prefer-hardware') });
+    log({ test: 'DONE' });
+  }
+  main().catch(function(e){ log({ test: 'ERROR', error: String(e && e.message || e) }); });
+})();
+</script></body></html>

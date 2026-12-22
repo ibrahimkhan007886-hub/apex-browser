@@ -1,0 +1,122 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>render bench 2</title></head><body>
+<script>
+(function(){
+  function log(o){ console.log('BENCH' + JSON.stringify(o)); }
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  var W = 1920, H = 1080, N = 240;
+  var src = document.createElement('canvas'); src.width = 1920; src.height = 1080;
+  (function(){ var c = src.getContext('2d');
+    var g = c.createLinearGradient(0,0,1920,1080); g.addColorStop(0,'#ffffff'); g.addColorStop(1,'#eef2f7');
+    c.fillStyle = g; c.fillRect(0,0,1920,1080);
+    c.strokeStyle = '#2b6cb0'; c.lineWidth = 6; c.strokeRect(60,60,1800,960);
+    c.fillStyle = '#c53030'; c.font = '800 90px sans-serif'; c.textAlign = 'center';
+    c.fillText('RESPIRA NORMALMENTE', 960, 190);
+  })();
+  function drawScene(ctx){
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(src, 0, 0, W, H);
+    ctx.shadowColor = 'rgba(0,0,0,.95)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
+    ctx.font = '700 48px sans-serif'; ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'left';
+    ctx.fillText('La respiracion mas tranquila', 500, 930);
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  }
+  async function probeOne(hw){
+    try {
+      var s = await VideoEncoder.isConfigSupported({ codec: 'avc1.640028', width: W, height: H, bitrate: 10000000, framerate: 30, hardwareAcceleration: hw });
+      return !!s.supported;
+    } catch (e) { return 'throw:' + String(e && e.message || e).slice(0, 90); }
+  }
+  async function main(){
+    // P1 — probe each hardwareAcceleration value separately (correct codec for 1080p)
+    var probe = {};
+    for (var h of ['allow', 'prefer-hardware', 'prefer-software', 'require-hardware']) probe[h] = await probeOne(h);
+    log({ test: 'P1-probe-avc1.640028', probe: probe });
+    // P1b — old codec string at 1080p: is it even supported?
+    try {
+      var old = await VideoEncoder.isConfigSupported({ codec: 'avc1.42001f', width: W, height: H, bitrate: 10000000, framerate: 30 });
+      log({ test: 'P1b-probe-old-codec-1080p', supported: !!old.supported });
+    } catch (e) { log({ test: 'P1b-probe-old-codec-1080p', error: String(e && e.message || e).slice(0, 120) }); }
+
+    // P2 — VideoFrame(canvas) copy cost by canvas type
+    function vfCost(makeCanvas){
+      var cv = makeCanvas();
+      var cx = cv.getContext('2d', { desynchronized: true });
+      drawScene(cx);
+      var t0 = performance.now();
+      for (var f = 0; f < N; f++){ var vf = new VideoFrame(cv, { timestamp: Math.round(f * 33333) }); vf.close(); }
+      return +((performance.now() - t0) / N).toFixed(2);
+    }
+    var p2 = {};
+    p2.defaultCanvas = vfCost(function(){ var c = document.createElement('canvas'); c.width = W; c.height = H; return c; });
+    p2.willReadFrequently = vfCost(function(){ var c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d', { willReadFrequently: true, desynchronized: true }); return c; });
+    try { p2.offscreenCanvas = vfCost(function(){ var c = new OffscreenCanvas(W, H); return c; }); } catch (e) { p2.offscreenCanvas = 'throw:' + String(e && e.message || e).slice(0, 60); }
+    // ImageBitmap path
+    (function(){
+      var c = document.createElement('canvas'); c.width = W; c.height = H;
+      drawScene(c.getContext('2d', { desynchronized: true }));
+      var t0 = performance.now();
+      var p = [];
+      for (var f2 = 0; f2 < N; f2++){ p.push(createImageBitmap(c).then(function(bm){ var vf = new VideoFrame(bm, { timestamp: 0 }); vf.close(); bm.close(); })); }
+      Promise.all(p).then(function(){ log({ test: 'P2-videoframe', msPerFrame: p2, imageBitmap: +((performance.now() - t0) / N).toFixed(2) }); });
+    })();
+    if (!window.__p2logged) { window.__p2logged = true; log({ test: 'P2-videoframe', msPerFrame: p2, imageBitmap: 'pending-async' }); }
+
+    function encodeTest(hwMode, codec, makeCanvas){
+      return new Promise(function(resolve){
+        var bytes = 0, chunks = 0, encErr = null;
+        var enc = new VideoEncoder({
+          output: function(ch){ bytes += ch.byteLength; chunks++; },
+          error: function(e){ encErr = e; }
+        });
+        var cv = makeCanvas();
+        var cx = cv.getContext('2d', { desynchronized: true });
+        drawScene(cx);
+        try { enc.configure({ codec: codec, width: W, height: H, bitrate: 10000000, framerate: 30, hardwareAcceleration: hwMode }); }
+        catch (e) { resolve({ mode: hwMode, codec: codec, error: 'configure-fail: ' + String(e && e.message || e).slice(0, 100) }); return; }
+        var s = performance.now();
+        for (var f3 = 0; f3 < N; f3++){
+          var v = new VideoFrame(cv, { timestamp: Math.round(f3 * 33333) });
+          enc.encode(v, { keyFrame: f3 % 60 === 0 });
+          v.close();
+        }
+        enc.flush().then(function(){
+          var ms = performance.now() - s;
+          try { enc.close(); } catch (e) {}
+          resolve({ mode: hwMode, codec: codec, msPerFrame: +(ms / N).toFixed(2), fps: +(N / (ms / 1000)).toFixed(1), chunks: chunks, bytes: bytes, error: encErr ? String(encErr).slice(0, 100) : null });
+        }).catch(function(e){ resolve({ mode: hwMode, codec: codec, error: 'flush-fail: ' + String(e && e.message || e).slice(0, 120) }); });
+      });
+    }
+    function stdCanvas(){ var c = document.createElement('canvas'); c.width = W; c.height = H; return c; }
+    function wrfCanvas(){ var c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d', { willReadFrequently: true, desynchronized: true }); return c; }
+    // P3 — encode with corrected codec, both HW modes, both canvas types
+    log({ test: 'P3-encode-640028-prefer-hw-std', res: await encodeTest('prefer-hardware', 'avc1.640028', stdCanvas) });
+    log({ test: 'P3-encode-640028-prefer-sw-std', res: await encodeTest('prefer-software', 'avc1.640028', stdCanvas) });
+    log({ test: 'P3-encode-640028-prefer-hw-wrf', res: await encodeTest('prefer-hardware', 'avc1.640028', wrfCanvas) });
+
+    // P4 — combined fixed pipeline: willReadFrequently canvas + corrected codec + draw per frame + encode
+    async function combined(useWrf, codec, hwMode){
+      var bytes = 0, encErr = null;
+      var enc = new VideoEncoder({ output: function(ch){ bytes += ch.byteLength; }, error: function(e){ encErr = e; } });
+      var cv = useWrf ? wrfCanvas() : stdCanvas();
+      var cx = cv.getContext('2d', { desynchronized: true });
+      enc.configure({ codec: codec, width: W, height: H, bitrate: 10000000, framerate: 30, hardwareAcceleration: hwMode });
+      var s = performance.now();
+      for (var f4 = 0; f4 < N; f4++){
+        drawScene(cx);
+        var v2 = new VideoFrame(cv, { timestamp: Math.round(f4 * 33333) });
+        enc.encode(v2, { keyFrame: f4 % 60 === 0 });
+        v2.close();
+        if (enc.encodeQueueSize > 12) await sleep(0);
+      }
+      await enc.flush();
+      var ms = performance.now() - s;
+      try { enc.close(); } catch (e) {}
+      return { msPerFrame: +(ms / N).toFixed(2), fps: +(N / (ms / 1000)).toFixed(1), bytes: bytes, error: encErr ? String(encErr).slice(0, 100) : null };
+    }
+    log({ test: 'P4-combined-wrf-640028-prefer-hw', res: await combined(true, 'avc1.640028', 'prefer-hardware') });
+    log({ test: 'P4-combined-std-640028-prefer-hw', res: await combined(false, 'avc1.640028', 'prefer-hardware') });
+    log({ test: 'DONE' });
+  }
+  main().catch(function(e){ log({ test: 'ERROR', error: String(e && e.message || e) }); });
+})();
+</script></body></html>

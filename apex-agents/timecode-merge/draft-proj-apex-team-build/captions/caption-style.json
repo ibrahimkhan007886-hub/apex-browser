@@ -1,0 +1,21 @@
+{
+  "preset": "sentence-highlight",
+  "presetName": "Sentence Highlight",
+  "font": "Poppins",
+  "fontResolvedPath": null,
+  "fontFallbackToCapCutDefault": true,
+  "color": "#FFFFFF",
+  "highlightColor": "#FFD21F",
+  "sizeApex": 46,
+  "background": "none",
+  "stroke": true,
+  "upper": false,
+  "glow": false,
+  "chunks": 2,
+  "segments": 5,
+  "wordSegments": 5,
+  "phraseSegments": 0,
+  "notes": [
+    "Font Poppins is a webfont in APEX, not installed on this PC - CapCut uses its default font for captions. Install Poppins (.ttf) in the Windows Fonts folder to get the exact font in CapCut."
+  ]
+}

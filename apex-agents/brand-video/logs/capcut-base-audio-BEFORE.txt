@@ -1,0 +1,54 @@
+PASS F0 — fixture 10s clip is audible (440Hz tone)
+PASS F0b — fixture clip has video + audio streams
+PASS D-freeze-admin — BEFORE freeze-admin: brand draft call FAILS (no usable draft at all)
+PASS D-freeze-admin-covererr — BEFORE freeze-admin: failure is the missing cover (motion-only project has no still photo)
+PASS D-freeze-admin-json — freeze-admin: draft_content.json was written to disk
+PASS D-freeze-admin-total — freeze-admin: draft totalUs = 10000000 (10s)
+PASS D-freeze-admin-mat — freeze-admin: scene-01.mp4 material present in draft
+  QUOTE freeze-admin: material has_audio=false | segment volume=0 | audio segments on audio track=0 | cover="draft_cover.jpg"
+PASS B-freeze-admin — BEFORE freeze-admin: base-audio clip has_audio=false, volume=0 (silent in CapCut = user bug)
+PASS D-freeze-team — BEFORE freeze-team: brand draft call FAILS (no usable draft at all)
+PASS D-freeze-team-covererr — BEFORE freeze-team: failure is the missing cover (motion-only project has no still photo)
+PASS D-freeze-team-json — freeze-team: draft_content.json was written to disk
+PASS D-freeze-team-total — freeze-team: draft totalUs = 10000000 (10s)
+PASS D-freeze-team-mat — freeze-team: scene-01.mp4 material present in draft
+  QUOTE freeze-team: material has_audio=false | segment volume=0 | audio segments on audio track=0 | cover="draft_cover.jpg"
+PASS B-freeze-team — BEFORE freeze-team: base-audio clip has_audio=false, volume=0 (silent in CapCut = user bug)
+FAIL D-live-admin — AFTER live-admin: brand draft created :: error=CapCut draft media link check fail — 1 missing: cover: draft_cover.jpg — CapCut khola nahi gaya; project folder se haath se import karo: /tmp/brand-capcut-audio/proj-live-admin
+PASS D-live-admin-json — live-admin: draft_content.json was written to disk
+PASS D-live-admin-total — live-admin: draft totalUs = 10000000 (10s)
+PASS D-live-admin-mat — live-admin: scene-01.mp4 material present in draft
+  QUOTE live-admin: material has_audio=false | segment volume=0 | audio segments on audio track=0 | cover="draft_cover.jpg"
+FAIL A-live-admin — AFTER live-admin: base-audio clip has_audio=true, volume=1 (sound plays in CapCut) :: has_audio=false volume=0
+PASS A-live-admin-asset — AFTER live-admin: base-audio asset file present in the draft at the material path
+PASS A-live-admin-streams — AFTER live-admin: draft asset carries video + audio streams
+PASS A-live-admin-audible — AFTER live-admin: draft asset is audible (volumedetect)
+PASS A-live-admin-notrack — AFTER live-admin: no separate narration audio track added (base audio rides the video clip)
+FAIL A-live-admin-cover — AFTER live-admin: motion-only draft has a cover (frame grabbed from the video) :: cover="draft_cover.jpg" size=missing
+FAIL D-live-team — AFTER live-team: brand draft created :: error=CapCut draft media link check fail — 1 missing: cover: draft_cover.jpg — CapCut khola nahi gaya; project folder se haath se import karo: /tmp/brand-capcut-audio/proj-live-team
+PASS D-live-team-json — live-team: draft_content.json was written to disk
+PASS D-live-team-total — live-team: draft totalUs = 10000000 (10s)
+PASS D-live-team-mat — live-team: scene-01.mp4 material present in draft
+  QUOTE live-team: material has_audio=false | segment volume=0 | audio segments on audio track=0 | cover="draft_cover.jpg"
+FAIL A-live-team — AFTER live-team: base-audio clip has_audio=true, volume=1 (sound plays in CapCut) :: has_audio=false volume=0
+PASS A-live-team-asset — AFTER live-team: base-audio asset file present in the draft at the material path
+PASS A-live-team-streams — AFTER live-team: draft asset carries video + audio streams
+PASS A-live-team-audible — AFTER live-team: draft asset is audible (volumedetect)
+PASS A-live-team-notrack — AFTER live-team: no separate narration audio track added (base audio rides the video clip)
+FAIL A-live-team-cover — AFTER live-team: motion-only draft has a cover (frame grabbed from the video) :: cover="draft_cover.jpg" size=missing
+PASS M1 — muted brand draft JSON written to disk
+  QUOTE live-admin-muted: material has_audio=false | segment volume=0
+FAIL M2 — muted brand video: has_audio=true (asset present) but volume=0 (V1 mute honoured) :: has_audio=false volume=0
+PASS N1 — non-brand motion draft JSON written to disk
+  QUOTE live-admin-nonbrand: material has_audio=false | segment volume=0
+PASS N2 — non-brand motion video: has_audio=false, volume=0 (unchanged behaviour)
+PASS R1 — narration regression: freeze draft created
+PASS R2 — narration regression: live draft created
+  QUOTE narration freeze: {"duration":19200000,"mats":[{"name":"scene-01.jpg","type":"photo","has_audio":false},{"name":"scene-02.jpg","type":"photo","has_audio":false},{"name":"scene-03.jpg","type":"photo","has_audio":false}],"vSegs":[{"start":0,"dur":8400000,"vol":0,"clipNull":false},{"start":8400000,"dur":5600000,"vol":0,"clipNull":false},{"start":14000000,"dur":5200000,"vol":0,"clipNull":false}],"aSegs":[{"start":0,"dur":19200000,"vol":1,"clipNull":true}]}
+  QUOTE narration live:   {"duration":19200000,"mats":[{"name":"scene-01.jpg","type":"photo","has_audio":false},{"name":"scene-02.jpg","type":"photo","has_audio":false},{"name":"scene-03.jpg","type":"photo","has_audio":false}],"vSegs":[{"start":0,"dur":8400000,"vol":0,"clipNull":false},{"start":8400000,"dur":5600000,"vol":0,"clipNull":false},{"start":14000000,"dur":5200000,"vol":0,"clipNull":false}],"aSegs":[{"start":0,"dur":19200000,"vol":1,"clipNull":true}]}
+PASS R3 — narration regression: live draft structurally identical to freeze (duration, materials, video/audio segments)
+PASS R4 — narration regression: all scene materials still has_audio=false
+PASS R5 — narration regression: all video segments still volume=0; audio segment volume=1, clip null
+
+===== capcut-base-audio-test.js: 36 PASS, 7 FAIL =====
+FAILED: D-live-admin, A-live-admin, A-live-admin-cover, D-live-team, A-live-team, A-live-team-cover, M2

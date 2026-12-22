@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apex Browser</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">A</div>
+        <div>
+          <div class="brand-name">Apex Browser</div>
+          <div id="edition-badge" class="edition-badge">Loading...</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="profiles">Profiles</button>
+        <button class="nav-item" data-view="proxy-shop">Proxy Shop</button>
+        <button class="nav-item" data-view="browsers">Browser Management</button>
+        <button class="nav-item" data-view="subscription">Subscription</button>
+        <button class="nav-item" data-view="settings">Settings</button>
+        <button class="nav-item" data-view="help">Help &amp; Support</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="quota-box">
+          <div class="quota-label">Profile Usage</div>
+          <div id="quota-text" class="quota-value">0 / Unlimited</div>
+          <div class="quota-bar"><div id="quota-fill" class="quota-fill"></div></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <!-- Profiles View -->
+      <section id="view-profiles" class="view active">
+        <header class="topbar">
+          <div>
+            <h1>Profile Manager</h1>
+            <p class="subtitle">Isolated Chromium profiles with fail-closed proxy relay &amp; kill-switch</p>
+          </div>
+          <div class="topbar-actions">
+            <button id="btn-import-backup" class="btn btn-secondary">Import Backup</button>
+            <button id="btn-export-csv" class="btn btn-secondary">Export CSV</button>
+            <button id="btn-batch-launch" class="btn btn-secondary">Batch Launch Selected</button>
+            <button id="btn-new-profile" class="btn btn-primary">+ New Profile</button>
+          </div>
+        </header>
+
+        <div id="limit-warning" class="alert alert-warning hidden">
+          <strong>Maximum profiles used:</strong> Public Edition supports up to 10 free profiles. Delete an unused profile or switch to Admin/Pro for unlimited profiles.
+        </div>
+
+        <div class="filters-bar">
+          <input id="search-input" type="text" class="input" placeholder="Search by name, proxy IP, tag, or group..." />
+          <select id="group-filter" class="select">
+            <option value="">All Groups</option>
+          </select>
+          <select id="status-filter" class="select">
+            <option value="">All Statuses</option>
+            <option value="Ready">Ready</option>
+            <option value="Launched">Launched</option>
+            <option value="Kill-Switch Offline">Kill-Switch Offline</option>
+            <option value="Disabled">Disabled</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table class="profile-table">
+            <thead>
+              <tr>
+                <th style="width: 34px;"><input id="select-all" type="checkbox" /></th>
+                <th>Name</th>
+                <th>Proxy IP</th>
+                <th>Group</th>
+                <th>Tags</th>
+                <th>Status</th>
+                <th>Browser</th>
+                <th>Last Edit</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="profiles-tbody"></tbody>
+          </table>
+          <div id="empty-state" class="empty-state hidden">
+            No profiles yet. Click <strong>+ New Profile</strong> to create your first isolated browser profile.
+          </div>
+        </div>
+      </section>
+
+      <!-- Proxy Shop View -->
+      <section id="view-proxy-shop" class="view">
+        <header class="topbar">
+          <div>
+            <h1>Proxy Shop &amp; Free Proxies</h1>
+            <p class="subtitle">Connect third-party proxies or configure built-in proxy placeholders</p>
+          </div>
+        </header>
+
+        <div class="alert alert-warning">
+          <strong>Free Proxy Warning:</strong> Public free proxies are slow, shared, unstable, and less safe for sensitive accounts. Dedicated Residential or ISP proxies are recommended for reliability.
+        </div>
+
+        <div class="card-grid">
+          <div class="card">
+            <h3>Residential Proxies</h3>
+            <p>Home broadband IPs for stable geo-testing and localized workflows.</p>
+            <span class="tag-pill">Placeholder — Connect Your Provider</span>
+          </div>
+          <div class="card">
+            <h3>ISP / Static Residential</h3>
+            <p>Consistent static ISP IPs with fast uptime and low latency.</p>
+            <span class="tag-pill">Placeholder — Connect Your Provider</span>
+          </div>
+          <div class="card">
+            <h3>Premium ISP</h3>
+            <p>Dedicated high-throughput ISP routes with custom subnet options.</p>
+            <span class="tag-pill">Placeholder — Connect Your Provider</span>
+          </div>
+          <div class="card">
+            <h3>Datacenter Proxies</h3>
+            <p>High-speed server IPs suitable for general QA and scraping tasks.</p>
+            <span class="tag-pill">Placeholder — Connect Your Provider</span>
+          </div>
+          <div class="card">
+            <h3>Mobile Proxies (4G/5G)</h3>
+            <p>Carrier-grade rotating mobile IPs with carrier ASN routing.</p>
+            <span class="tag-pill">Placeholder — Connect Your Provider</span>
+          </div>
+          <div class="card">
+            <h3>Global ISP</h3>
+            <p>Multi-country proxy pools with city/country targeting.</p>
+            <span class="tag-pill">Placeholder — Connect Your Provider</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Browser Management View -->
+      <section id="view-browsers" class="view">
+        <header class="topbar">
+          <div>
+            <h1>Browser Management</h1>
+            <p class="subtitle">Detected Chromium-based engines installed on Windows</p>
+          </div>
+          <div class="topbar-actions">
+            <button id="btn-rescan-browsers" class="btn btn-secondary">Rescan Browsers</button>
+            <button id="btn-pick-browser" class="btn btn-primary">Set Custom Browser .exe</button>
+          </div>
+        </header>
+        <div id="browsers-list" class="card-grid"></div>
+      </section>
+
+      <!-- Subscription View -->
+      <section id="view-subscription" class="view">
+        <header class="topbar">
+          <div>
+            <h1>Subscription Plans (Preview UI)</h1>
+            <p class="subtitle">Affordable future pricing structure — currently 100% free local build</p>
+          </div>
+        </header>
+        <div class="card-grid">
+          <div class="card plan-card">
+            <h3>Free (Public)</h3>
+            <div class="price">$0<span>/month</span></div>
+            <ul>
+              <li>10 Free Isolated Profiles</li>
+              <li>Fail-Closed Proxy Relay &amp; Kill-Switch</li>
+              <li>HTTP / HTTPS / SOCKS5 Support</li>
+              <li>Local ZIP Backup &amp; CSV Export</li>
+            </ul>
+            <button class="btn btn-secondary" disabled>Current Public Tier</button>
+          </div>
+          <div class="card plan-card featured">
+            <h3>Pro</h3>
+            <div class="price">$4.99<span>/month</span></div>
+            <ul>
+              <li>10+ Unlimited Profiles</li>
+              <li>Team ZIP Export &amp; Batch Launcher</li>
+              <li>Priority Updates</li>
+              <li>No Expensive Enterprise Markup</li>
+            </ul>
+            <button class="btn btn-primary" onclick="alert('UI preview only — no payment required in this free local build.')">UI Preview Only</button>
+          </div>
+          <div class="card plan-card">
+            <h3>Business</h3>
+            <div class="price">$9.99<span>/month</span></div>
+            <ul>
+              <li>Unlimited Profiles &amp; Workspaces</li>
+              <li>Team Config Templates</li>
+              <li>Custom Browser Binaries</li>
+              <li>Dedicated Support</li>
+            </ul>
+            <button class="btn btn-secondary" onclick="alert('UI preview only — no payment required in this free local build.')">UI Preview Only</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings View -->
+      <section id="view-settings" class="view">
+        <header class="topbar">
+          <div>
+            <h1>Settings &amp; Preferences</h1>
+            <p class="subtitle">Local storage, proxy check preferences, and safety options</p>
+          </div>
+          <button id="btn-save-settings" class="btn btn-primary">Save Settings</button>
+        </header>
+        <div class="settings-panel">
+          <div class="settings-group">
+            <h3>Preferences</h3>
+            <label class="toggle-row">
+              <input id="pref-auto-proxy" type="checkbox" />
+              <span>Enable Auto Proxy Checker</span>
+            </label>
+            <label class="toggle-row">
+              <input id="pref-fit-screen" type="checkbox" />
+              <span>Fit to Screen on Start</span>
+            </label>
+            <label class="toggle-row">
+              <input id="pref-confirm-close" type="checkbox" />
+              <span>Confirm Before Closing Running Profiles</span>
+            </label>
+            <label class="toggle-row">
+              <input id="pref-colorful-labels" type="checkbox" />
+              <span>Show Colorful Status Labels</span>
+            </label>
+            <label class="toggle-row">
+              <input id="pref-cloud-saving" type="checkbox" />
+              <span>Cloud Saving (OFF by default — 100% local)</span>
+            </label>
+            <div class="form-row">
+              <label>Default Server / Proxy Region</label>
+              <input id="pref-server-location" type="text" class="input" />
+            </div>
+            <div class="form-row">
+              <label>Custom Browser Executable Path</label>
+              <input id="pref-custom-browser" type="text" class="input" placeholder="Leave blank for auto-detected Chrome/Edge" />
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3>Account (Local)</h3>
+            <div class="form-row">
+              <label>Profile Operator Name</label>
+              <input id="acc-username" type="text" class="input" />
+            </div>
+            <label class="toggle-row">
+              <input id="acc-2fa" type="checkbox" />
+              <span>Two-Factor Authentication (UI Placeholder)</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Help View -->
+      <section id="view-help" class="view">
+        <header class="topbar">
+          <div>
+            <h1>Help &amp; Support</h1>
+            <p class="subtitle">How Apex Browser works and security notes</p>
+          </div>
+        </header>
+        <div class="card">
+          <h3>Fail-Closed Kill-Switch &amp; Leak Protection</h3>
+          <p>
+            When a profile has a proxy enabled, Apex Browser starts an isolated local fail-closed relay on <code>127.0.0.1</code> and launches Chromium with <code>--host-resolver-rules</code> (forcing DNS through the proxy) and <code>--force-webrtc-ip-handling-policy=disable_non_proxied_udp</code>. If the upstream proxy drops, the relay closes active sockets and returns HTTP 502 instead of falling back to your real IP.
+          </p>
+          <p class="muted">
+            Note: Apex Browser isolates profiles, cookies, storage, and proxy tunnels cleanly. It does not perform deceptive hardware/fingerprint spoofing.
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Create/Edit Profile Modal -->
+  <div id="profile-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">New Profile</h2>
+        <button id="btn-close-modal" class="btn-icon">&times;</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="tab-btn active" data-tab="general">General</button>
+        <button class="tab-btn" data-tab="proxy">Proxy &amp; Kill-Switch</button>
+        <button class="tab-btn" data-tab="privacy">Privacy &amp; Network</button>
+        <button class="tab-btn" data-tab="launch">Launch Options</button>
+      </div>
+
+      <form id="profile-form" class="modal-body">
+        <input type="hidden" id="edit-profile-id" />
+
+        <!-- Tab: General -->
+        <div class="tab-pane active" data-pane="general">
+          <div class="grid-2">
+            <div class="form-row">
+              <label>Profile Name *</label>
+              <input id="p-name" type="text" class="input" required placeholder="e.g. Client Channel 1" />
+            </div>
+            <div class="form-row">
+              <label>Group</label>
+              <input id="p-group" type="text" class="input" placeholder="Default" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-row">
+              <label>Tags (comma separated)</label>
+              <input id="p-tags" type="text" class="input" placeholder="work, usa, youtube" />
+            </div>
+            <div class="form-row">
+              <label>Badge Color</label>
+              <input id="p-color" type="color" class="input color-input" value="#3B82F6" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label>Notes</label>
+            <textarea id="p-notes" class="input" rows="3" placeholder="Notes about this workspace..."></textarea>
+          </div>
+          <label class="toggle-row">
+            <input id="p-pinned" type="checkbox" />
+            <span>Pin to Top</span>
+          </label>
+          <label class="toggle-row">
+            <input id="p-disabled" type="checkbox" />
+            <span>Disable Profile</span>
+          </label>
+        </div>
+
+        <!-- Tab: Proxy -->
+        <div class="tab-pane" data-pane="proxy">
+          <label class="toggle-row">
+            <input id="px-enabled" type="checkbox" />
+            <span>Enable Per-Profile Proxy</span>
+          </label>
+
+          <div class="form-row">
+            <label>Quick Paste (<code>ip:port:username:password</code> or <code>protocol://user:pass@ip:port</code>)</label>
+            <div class="inline-row">
+              <input id="px-single" type="text" class="input" placeholder="198.51.100.10:8080:user:pass" />
+              <button type="button" id="btn-split-proxy" class="btn btn-secondary">Auto-Split</button>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="form-row">
+              <label>Protocol</label>
+              <select id="px-protocol" class="select">
+                <option value="http">HTTP</option>
+                <option value="https">HTTPS</option>
+                <option value="socks5">SOCKS5</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Host / IP</label>
+              <input id="px-host" type="text" class="input" placeholder="198.51.100.10" />
+            </div>
+            <div class="form-row">
+              <label>Port</label>
+              <input id="px-port" type="number" class="input" placeholder="8080" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-row">
+              <label>Username</label>
+              <input id="px-user" type="text" class="input" />
+            </div>
+            <div class="form-row">
+              <label>Password</label>
+              <input id="px-pass" type="password" class="input" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-row">
+              <label>Proxy Info Provider</label>
+              <select id="px-provider" class="select">
+                <option value="ipwhois">ipwho.is (HTTPS)</option>
+                <option value="ip-api">ip-api.com (HTTP)</option>
+                <option value="ipinfo">ipinfo.io (HTTPS)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Rotation URL (Optional)</label>
+              <input id="px-rotation-url" type="text" class="input" placeholder="https://..." />
+            </div>
+          </div>
+
+          <label class="toggle-row">
+            <input id="px-rotating" type="checkbox" />
+            <span>Rotating Proxy</span>
+          </label>
+          <label class="toggle-row">
+            <input id="px-killswitch" type="checkbox" checked />
+            <span>Fail-Closed Kill-Switch (Block internet if proxy disconnects — never fall back to real IP)</span>
+          </label>
+
+          <div class="proxy-check-bar">
+            <button type="button" id="btn-check-proxy" class="btn btn-secondary">Check Proxy</button>
+            <div id="proxy-check-result" class="proxy-check-result">Not checked yet</div>
+          </div>
+        </div>
+
+        <!-- Tab: Privacy & Network -->
+        <div class="tab-pane" data-pane="privacy">
+          <div class="form-row">
+            <label>WebRTC Protection</label>
+            <select id="pr-webrtc" class="select">
+              <option value="disable_non_proxied_udp">Proxy Only / Disable Non-Proxied UDP (Recommended)</option>
+              <option value="default">Default Browser WebRTC</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Geolocation Permission</label>
+            <select id="pr-geo" class="select">
+              <option value="prompt">Prompt (Ask)</option>
+              <option value="allow">Allow</option>
+              <option value="block">Block</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>DNS Handling</label>
+            <input type="text" class="input" disabled value="Automatic Remote DNS via Proxy (--host-resolver-rules)" />
+          </div>
+        </div>
+
+        <!-- Tab: Launch Options -->
+        <div class="tab-pane" data-pane="launch">
+          <div class="grid-2">
+            <div class="form-row">
+              <label>Browser Engine</label>
+              <select id="lo-engine" class="select">
+                <option value="auto">Auto-detect (Chrome / Brave / Edge)</option>
+                <option value="chrome">Google Chrome</option>
+                <option value="edge">Microsoft Edge</option>
+                <option value="brave">Brave Browser</option>
+                <option value="custom">Custom Browser Path</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Language Flag</label>
+              <input id="lo-lang" type="text" class="input" value="en-US" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-row">
+              <label>Window Width</label>
+              <input id="lo-width" type="number" class="input" value="1280" min="800" max="5120" />
+            </div>
+            <div class="form-row">
+              <label>Window Height</label>
+              <input id="lo-height" type="number" class="input" value="800" min="600" max="2880" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label>Start URL</label>
+            <input id="lo-url" type="text" class="input" value="https://www.google.com" />
+          </div>
+          <label class="toggle-row">
+            <input id="lo-save-pass" type="checkbox" checked />
+            <span>Save Passwords in Profile</span>
+          </label>
+          <label class="toggle-row">
+            <input id="lo-restore" type="checkbox" checked />
+            <span>Restore Sessions on Launch</span>
+          </label>
+          <div class="form-row">
+            <label>Unpacked Extensions Paths (one per line)</label>
+            <div class="inline-row">
+              <textarea id="lo-exts" class="input" rows="2" placeholder="C:\path\to\extension"></textarea>
+              <button type="button" id="btn-add-ext" class="btn btn-secondary">Browse Folder</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-modal" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>

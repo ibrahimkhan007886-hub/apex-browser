@@ -1,0 +1,65 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>render bench 5 — slow path, gate must bail</title></head><body>
+<script>
+(function(){
+  function log(o){ console.log('BENCH' + JSON.stringify(o)); }
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  var W = 1920, H = 1080, N = 240;
+  var src = document.createElement('canvas'); src.width = 1920; src.height = 1080;
+  (function(){ var c = src.getContext('2d');
+    var g = c.createLinearGradient(0,0,1920,1080); g.addColorStop(0,'#ffffff'); g.addColorStop(1,'#eef2f7');
+    c.fillStyle = g; c.fillRect(0,0,1920,1080);
+    c.strokeStyle = '#2b6cb0'; c.lineWidth = 6; c.strokeRect(60,60,1800,960);
+    c.fillStyle = '#c53030'; c.font = '800 90px sans-serif'; c.textAlign = 'center';
+    c.fillText('RESPIRA NORMALMENTE', 960, 190);
+  })();
+  function drawScene(ctx, f){
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(src, 0, 0, W, H);
+    ctx.shadowColor = 'rgba(0,0,0,.95)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
+    ctx.font = '700 48px sans-serif'; ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'left';
+    ctx.fillText('La respiracion mas tranquila ' + (f % 8), 500, 930);
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  }
+  // SLOW REGIME (stands in for SwiftShader 1080p photographic + Ken Burns, or a
+  // backgrounded window with setTimeout clamping): 50ms busy-wait per frame caps the
+  // loop at ~20 fps — below the 30fps realtime rate, so the fps gate MUST bail at f=90.
+  // Busy-wait (not setTimeout) so the slowness is deterministic and not timer-throttle
+  // dependent. The gate decision itself is the same code as startFastRender.
+  function busyWait(ms){ var t = performance.now(); while (performance.now() - t < ms) {} }
+  function fastRenderShouldBail(fpsMeasured, framesDone, totalFrames, totalSecs, projFps){
+    if(!fpsMeasured||fpsMeasured<=0) return false;
+    if(framesDone<=120) return fpsMeasured<projFps*1.05;
+    return (totalFrames-framesDone)/fpsMeasured>totalSecs*1.05;
+  }
+  async function main(){
+    var hwProbe = await VideoEncoder.isConfigSupported({ codec: 'avc1.640028', width: W, height: H, bitrate: 10000000, framerate: 30, hardwareAcceleration: 'prefer-hardware' });
+    var hwMode = (hwProbe && hwProbe.supported) ? 'prefer-hardware' : 'prefer-software';
+    var bytes = 0, chunks = 0, encErr = null;
+    var enc = new VideoEncoder({ output: function(ch){ bytes += ch.byteLength; chunks++; }, error: function(e){ encErr = e; } });
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var cx = cv.getContext('2d', hwMode === 'prefer-hardware' ? { desynchronized: true } : { desynchronized: true, willReadFrequently: true });
+    enc.configure({ codec: 'avc1.640028', width: W, height: H, bitrate: 10000000, framerate: 30, hardwareAcceleration: hwMode });
+    var s = performance.now();
+    var probeT0 = 0, probeFps = 0;
+    for (var f = 0; f < N; f++){
+      drawScene(cx, f);
+      busyWait(50);
+      var v = new VideoFrame(cv, { timestamp: Math.round(f * 33333) });
+      enc.encode(v, { keyFrame: f % 60 === 0 });
+      v.close();
+      if (f === 15) probeT0 = performance.now();
+      if (f === 90 && N > 120){
+        probeFps = +(75 / Math.max(0.001, (performance.now() - probeT0) / 1000)).toFixed(1);
+        if (fastRenderShouldBail(probeFps, 90, N, N / 30, 30)){ log({ test: 'R5-gate-bailed', probeFps: probeFps, frames: f, hwMode: hwMode }); break; }
+      }
+      if (enc.encodeQueueSize > 12) await sleep(0);
+    }
+    await enc.flush();
+    var ms = performance.now() - s;
+    try { enc.close(); } catch (e) {}
+    log({ test: 'R5-completed', msPerFrame: +(ms / N).toFixed(2), fps: +(N / (ms / 1000)).toFixed(1), chunks: chunks, bytes: bytes, probeFps: probeFps, error: encErr ? String(encErr).slice(0, 100) : null });
+    log({ test: 'DONE' });
+  }
+  main().catch(function(e){ log({ test: 'ERROR', error: String(e && e.message || e) }); });
+})();
+</script></body></html>

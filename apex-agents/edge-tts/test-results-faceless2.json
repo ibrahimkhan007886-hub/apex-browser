@@ -1,0 +1,250 @@
+{
+  "testedAt": "2026-11-27T16:30:05.241Z",
+  "total": 22,
+  "passed": 4,
+  "failed": 18,
+  "results": [
+    {
+      "short": "andrew",
+      "full": "en-US-AndrewNeural",
+      "lang": "en",
+      "gender": "M",
+      "niche": "Motivation",
+      "ok": true,
+      "bytes": 19584,
+      "durationSec": 3.3,
+      "error": null
+    },
+    {
+      "short": "jacob",
+      "full": "en-US-JacobNeural",
+      "lang": "en",
+      "gender": "M",
+      "niche": "Motivation",
+      "ok": false,
+      "bytes": 0,
+      "durationSec": null,
+      "error": "The service refused the request: Unsupported voice en-US-JacobNeural."
+    },
+    {
+      "short": "ava",
+      "full": "en-US-AvaNeural",
+      "lang": "en",
+      "gender": "F",
+      "niche": "Reels/Lifestyle",
+      "ok": true,
+      "bytes": 22608,
+      "durationSec": 3.8,
+      "error": null
+    },
+    {
+      "short": "allison",
+      "full": "en-US-AllisonNeural",
+      "lang": "en",
+      "gender": "F",
+      "niche": "Reels/Lifestyle",
+      "ok": false,
+      "bytes": 0,
+      "durationSec": null,
+      "error": "The service refused the request: Unsupported voice en-US-AllisonNeural."
+    },
+    {
+      "short": "olivia",
+      "full": "en-GB-OliviaNeural",
+      "lang": "en",
+      "gender": "F",
+      "niche": "British Storyteller",
+      "ok": false,
+      "bytes": 0,
+      "durationSec": null,
+      "error": "The service refused the request: Unsupported voice en-GB-OliviaNeural."
+    },
+    {
+      "short": "noah",
+      "full": "en-GB-NoahNeural",
+      "lang": "en",
+      "gender": "M",
+      "niche": "British Storyteller",
+      "ok": false,
+      "bytes": 0,
+      "durationSec": null,
+      "error": "The service refused the request: Unsupported voice en-GB-NoahNeural."
+    },
+    {
+      "short": "mia",
+      "full": "en-GB-MiaNeural",
+      "lang": "en",
+      "gender": "F",
+      "niche": "British Storyteller",
+      "ok": true,
+      "bytes": 23904,
+      "durationSec": 4,
+      "error": null
+    },
+    {
+      "short": "ethan",
+      "full": "en-GB-EthanNeural",
+      "lang": "en",
+      "gender": "M",
+      "niche": "British Storyteller",
+      "ok": false,
+      "bytes": 0,
+      "durationSec": null,
+      "error": "The service refused the request: Unsupported voice en-GB-EthanNeural."
+    },
+    {
+      "short": "hollie",
+      "full": "en-GB-HollieNeural",
+      "lang": "en",
+      "gender": "F",
+      "niche": "British Storyteller",
+      "ok": false,
+      "bytes": 0,
+      "durationSec": null,
+      "error": "The service refused the request: Unsupported voice en-GB-HollieNeural."
+    },
+    {
+      "short": "abbi",
+      "full": "en-GB-AbbiNeural",
+      "lang": "en",
+      "gender": "F",
+      "niche": "British Storyteller",
+      "ok": false,
+      "bytes": 0,
+      "durationSec": null,
+      "error": "The service refused the request: Unsupported voice en-GB-AbbiNeural."
+    },
+    {
+      "short": "alfie",
+      "full": "en-GB-AlfieNeural",
+      "lang": "en",
+      "gender": "M",
+      "niche": "British Storyteller",
+      "ok": false,
+      "bytes": 0,
+      "durationSec": null,
+      "error": "The service refused the request: Unsupported voice en-GB-AlfieNeural."
+    },
+    {
+      "short": "candela",
+      "full": "es-MX-CandelaNeural",
+      "lang": "es",
+      "gender": "F",
+      "niche": "Spanish",
+      "ok": false,
+      "bytes": 0,
+      "durationSec": null,
+      "error": "The service refused the request: Unsupported voice es-MX-CandelaNeural."
+    },
+    {
+      "short": "cecilio",
+      "full": "es-MX-CecilioNeural",
+      "lang": "es",
+      "gender": "M",
+      "niche": "Spanish",
+      "ok": false,
+      "bytes": 0,
+      "durationSec": null,
+      "error": "The service refused the request: Unsupported voice es-MX-CecilioNeural."
+    },
+    {
+      "short": "gerardo",
+      "full": "es-MX-GerardoNeural",
+      "lang": "es",
+      "gender": "M",
+      "niche": "Spanish",
+      "ok": false,
+      "bytes": 0,
+      "durationSec": null,
+      "error": "The service refused the request: Unsupported voice es-MX-GerardoNeural."
+    },
+    {
+      "short": "marina",
+      "full": "es-MX-MarinaNeural",
+      "lang": "es",
+      "gender": "F",
+      "niche": "Spanish",
+      "ok": false,
+      "bytes": 0,
+      "durationSec": null,
+      "error": "The service refused the request: Unsupported voice es-MX-MarinaNeural."
+    },
+    {
+      "short": "abril",
+      "full": "es-ES-AbrilNeural",
+      "lang": "es",
+      "gender": "F",
+      "niche": "Spanish",
+      "ok": false,
+      "bytes": 0,
+      "durationSec": null,
+      "error": "The service refused the request: Unsupported voice es-ES-AbrilNeural."
+    },
+    {
+      "short": "arnau",
+      "full": "es-ES-ArnauNeural",
+      "lang": "es",
+      "gender": "M",
+      "niche": "Spanish",
+      "ok": false,
+      "bytes": 0,
+      "durationSec": null,
+      "error": "The service refused the request: Unsupported voice es-ES-ArnauNeural."
+    },
+    {
+      "short": "luciano",
+      "full": "es-ES-LucianoNeural",
+      "lang": "es",
+      "gender": "M",
+      "niche": "Spanish",
+      "ok": false,
+      "bytes": 0,
+      "durationSec": null,
+      "error": "The service refused the request: Unsupported voice es-ES-LucianoNeural."
+    },
+    {
+      "short": "saul",
+      "full": "es-ES-SaulNeural",
+      "lang": "es",
+      "gender": "M",
+      "niche": "Spanish",
+      "ok": false,
+      "bytes": 0,
+      "durationSec": null,
+      "error": "The service refused the request: Unsupported voice es-ES-SaulNeural."
+    },
+    {
+      "short": "triana",
+      "full": "es-ES-TrianaNeural",
+      "lang": "es",
+      "gender": "F",
+      "niche": "Spanish",
+      "ok": false,
+      "bytes": 0,
+      "durationSec": null,
+      "error": "The service refused the request: Unsupported voice es-ES-TrianaNeural."
+    },
+    {
+      "short": "vera",
+      "full": "es-ES-VeraNeural",
+      "lang": "es",
+      "gender": "F",
+      "niche": "Spanish",
+      "ok": false,
+      "bytes": 0,
+      "durationSec": null,
+      "error": "The service refused the request: Unsupported voice es-ES-VeraNeural."
+    },
+    {
+      "short": "ximena",
+      "full": "es-ES-XimenaNeural",
+      "lang": "es",
+      "gender": "F",
+      "niche": "Spanish",
+      "ok": true,
+      "bytes": 29952,
+      "durationSec": 5,
+      "error": null
+    }
+  ]
+}

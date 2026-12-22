@@ -1,0 +1,106 @@
+PASS A1 — 3rd drop zone spVideoZone (admin=2 team=2, need >=1)
+PASS A2 — 3rd zone label "3. Outside Video" (admin=3 team=3, need >=1)
+PASS A3 — spBuildBrandVideo builder (admin=3 team=3, need >=3)
+PASS A4 — spSetVideo + spIsVideo (admin=2 team=2, need >=2)
+PASS A5 — brand auto-open (spMaybeAutoOpenBrand) (admin=2 team=2, need >=2)
+PASS A6 — brand project flag p.brandVideo (admin=1 team=1, need >=1)
+PASS A7 — brand scene videoOffset:0 (admin=2 team=2, need >=1)
+PASS A8 — splitExtraClip function (admin=1 team=1, need >=1)
+PASS A9 — layer srcOffset on second half (admin=1 team=1, need >=1)
+PASS A10 — per-layer Volume slider (admin=3 team=3, need >=2)
+PASS A11 — lock button per layer (admin=3 team=3, need >=2)
+PASS A12 — split button per layer (admin=3 team=3, need >=2)
+PASS A13 — corner preset buttons (admin=6 team=6, need >=2)
+PASS A14 — 1:1 Square shape (admin=3 team=3, need >=1)
+PASS A15 — square in extraShapeOf (admin=1 team=1, need >=1)
+PASS A16 — V2 lock toggle (admin=2 team=2, need >=2)
+PASS A17 — V2 snap-to-gap comment (admin=1 team=1, need >=1)
+PASS A18 — videoOffset seek in render (admin=1 team=1, need >=1)
+PASS A19 — overlay srcOffset seek in render (admin=1 team=1, need >=1)
+PASS A20 — snapshot keeps videoOffset (admin=1 team=1, need >=1)
+PASS A21 — snapshot keeps v1/v2 mute (admin=1 team=1, need >=1)
+PASS A22 — mix decodes base video audio (admin=1 team=1, need >=1)
+PASS A23 — mix applies layer volume gain (admin=1 team=1, need >=1)
+PASS A24 — mix early-return fixed (no longer voiceover-or-nothing) (admin=1 team=1, need >=1)
+PASS A25 — normal render builds base audio elements (admin=1 team=1, need >=1)
+PASS A26 — normal render builds layer audio elements (admin=1 team=1, need >=1)
+PASS A27 — tlSplit absolute-time mapping (admin=1 team=1, need >=1)
+PASS A28 — T1 lane hidden on brand projects (no phantom layers) (admin=1 team=1, need >=1)
+PASS A29 — timeline zoom controls exist (admin=3 team=3, need >=2)
+PASS A30 — zoom clamp 50-300% (admin=2 team=2, need >=2)
+PASS A31 — Add Media copy says audio comes along (admin=1 team=1, need >=1)
+PASS A32 — old muted-reaction copy is gone (admin=0 team=0, need >=0)
+PASS A33 — CapCut reaction meta carries srcOffset+volume (admin=1 team=1, need >=1)
+PASS A34 — lock guard text present (admin=14 team=14, need >=10)
+PASS A1P — parity admin==team for "spVideoZone"
+PASS A6P — parity admin==team for "p.brandVideo=true"
+PASS A8P — parity admin==team for "function splitExtraClip"
+PASS A10P — parity admin==team for "data-extra-vol"
+PASS A24P — parity admin==team for "if(!_au2 && !_mu2 && !_mxBase.length"
+PASS B1 — BEFORE: no 3rd zone in freeze
+PASS B2 — BEFORE: #sceneVid is muted and never unmuted in freeze
+PASS B3 — BEFORE: overlay video cache is muted in freeze
+PASS B4 — BEFORE: Fast Render mix returns null with no voiceover/music (audioPath null -> silent MP4)
+PASS B5 — BEFORE: normal render audio graph only exists inside if(_au)
+PASS B6 — BEFORE: overlay render seek restarts at 0 (no srcOffset)
+PASS B7 — BEFORE: base render seek restarts at 0 (no videoOffset)
+PASS B8 — BEFORE: no splitExtraClip / no layer volume / no layer lock in freeze
+PASS C1a — extracted extraShapeOf/extraRectFor/setExtraPosFor
+PASS C1b — box 50% keeps 16:9 (400x225)
+PASS C1c — circle forces square (225x225)
+PASS C1d — square forces 1:1 (225x225) like circle but unrounded
+PASS C1e — extraShapeOf('square')==='square'
+PASS C1f — corner setExtraPosFor stores x=10 y=12
+PASS C1g — setExtraPosFor clamps to 5..95
+PASS C2a — extracted splitExtraClip
+PASS C2b — split returns true
+PASS C2c — first half [2,5], second [5,9]
+PASS C2d — second half srcOffset=3 (video continues, no restart)
+PASS C2e — second half keeps url/shape/size
+PASS C2f — selection moves to second half
+PASS C2g — locked layer refuses split
+PASS C2h — playhead at the edge refuses split
+PASS C3a — extracted wireTimelineTools
+PASS C3b — split 10s scene at 4s -> windows [0,4],[4,10]
+PASS C3c — second half videoOffset=4 (continues, no restart)
+PASS C3d — mid-cut split maps cumulative 4.5s to absolute 8.5s
+PASS C3e — third part videoOffset=8.5 (not 4.5, not 1.5)
+PASS C3f — Split with a selected layer splits the layer ([0,6],[6,10], srcOffset 6), scene untouched
+PASS C4a — extracted spBuildBrandVideo
+PASS C4b — brand builder resets state first
+PASS C4c — brand builder makes 1 window = whole video
+PASS C4d — brand builder makes 1 video scene with videoOffset:0
+PASS C4e — brand builder flags brandVideo + no captions
+PASS C4f — brand builder opens the normal editor
+PASS C4g — brand builder refuses without a duration
+PASS D0a — fixture base clip made (440Hz 0-5s + 660Hz 5-10s)
+PASS D0b — fixture layer clip made (880Hz, 4s)
+PASS D0c — fixture base is audible
+PASS D0d — fixture check: 0-5s is 440Hz
+PASS D0e — fixture check: 5-10s is 660Hz
+PASS D1 — BEFORE: old fast-render mux has NO audio stream (silent export = user bug reproduced)
+PASS D2a — AFTER mix (layer vol 0.5) renders
+PASS D2b — AFTER mix (layer vol 1.0, control) renders
+PASS D2c — AFTER video with middle [3,7] cut renders
+PASS D2d — AFTER mux (video + mixed audio) renders
+PASS D2e — AFTER export HAS an audio stream
+PASS D2f — AFTER export duration is 6.0s (gap closed, not 10s)
+PASS D2g — AFTER export is audible (mean volume)
+PASS D2h — AFTER 0-1s is base 440Hz (start of video)
+PASS D2i — AFTER 4-5s is base 660Hz — cut content CONTINUES from source 8s (no restart to 440Hz)
+PASS D2j — AFTER 1.5-2.5s carries BOTH base 440Hz and layer 880Hz (layer mixed in)
+PASS D2k — AFTER layer volume 0.5 vs 1.0: 880Hz magnitude ratio ~0.5 (volume wiring works)
+PASS D2l — AFTER 5.2-5.9s has NO layer 880Hz (layer ends at 5s)
+PASS G10-extendLastWindowToAudio — G10 locked function unchanged: extendLastWindowToAudio
+PASS G10-placeImageFile — G10 locked function unchanged: placeImageFile
+PASS G10-motionSceneFor — G10 locked function unchanged: motionSceneFor
+PASS G10-buildWindows — G10 buildWindows == authorized v2.3 hash 91011c28… (MIN 5s / MAX 8s, not freeze)
+PASS G10-commaSplitSentence — G10 commaSplitSentence == authorized v2.3 hash 44a76176… (SPLITW 3s halves, not freeze)
+PASS G10-splitNoPunctUnit — G10 splitNoPunctUnit == authorized v2.3 hash ddebafff… (8s fallback thresholds, not freeze)
+PASS G10-mainjs — G10 main.js createCapCutDraft == authorized Round 38-fix hash e8774a88… (M29 base audio + cover fallback + M30 fadeout note)
+PASS G10-mainjs-reaction — G10 M29: reaction-overlay block UNTOUCHED — still has_audio:false (only 1 left in live main.js, the reaction block)
+PASS G10-mainjs-scene — G10 M29: scene material uses has_audio:_baseAud + segment volume _baseVol (brand-gated)
+PASS G10-mainjs-red — M26 main.js: capcutCapBg red case present, nothing else changed in capcutCapBg
+PASS G10-mainjs-fonts — M28 main.js: capcutResolveFont maps the 7 new Windows fonts
+
+===== brand-video/test.js: 104 PASS, 0 FAIL =====

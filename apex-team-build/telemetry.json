@@ -1,0 +1,4 @@
+{
+  "telemetryUrl": "https://apex-telemetry.ibrahimkhan007886.workers.dev",
+  "note": "Central usage telemetry (anonymous counts only). URL is PRE-SET to the live Worker - Team PCs report automatically on first launch, no file copy needed. To turn telemetry OFF, clear the URL in the Admin app (Usage button > Telemetry URL > Save URL) or set telemetryUrl to empty in userData/telemetry.json, which overrides this bundled file."
+}

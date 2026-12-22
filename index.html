@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apex Browser by Ibrahim Khan</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="icon.png" alt="Apex Logo" class="brand-logo" />
+        <div class="brand-text">
+          <div class="brand-title">APEX BROWSER</div>
+          <div class="brand-sub">by Ibrahim Khan</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-view="profiles">
+          <span>👤</span> Profiles
+        </button>
+        <button class="nav-item" data-view="synchronizer">
+          <span>🪟</span> Synchronizer <span class="badge-gold">NEW</span>
+        </button>
+        <button class="nav-item" data-view="rpa">
+          <span>🤖</span> RPA Automation <span class="badge-gold">NO-CODE</span>
+        </button>
+        <button class="nav-item" data-view="proxy-library">
+          <span>🌐</span> Proxy Library
+        </button>
+        <button class="nav-item" data-view="extensions">
+          <span>🧩</span> Extensions
+        </button>
+        <button class="nav-item" data-view="proxy-shop">
+          <span>🛒</span> Proxy Shop
+        </button>
+        <button class="nav-item" data-view="social-unlock">
+          <span>⭐</span> Social Unlock <span class="badge-gold">3 → 10</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <span>⚙️</span> Settings
+        </button>
+        <button class="nav-item" data-view="trash">
+          <span>🗑️</span> Trash
+        </button>
+      </nav>
+
+      <div class="plan-card">
+        <div class="plan-name" id="planName">Free Plan</div>
+        <div class="plan-usage" id="planUsage">0 of 3 profiles used</div>
+        <div class="plan-bar"><div class="plan-bar-fill" id="planBarFill"></div></div>
+        <button class="btn-upgrade" id="btnUpgrade">Unlock 10 Free / Pro</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <!-- Profiles View -->
+      <section id="view-profiles" class="view active">
+        <header class="top-header">
+          <div class="tabs">
+            <button class="tab active" data-tab="all">All</button>
+            <button class="tab" data-tab="groups">Groups</button>
+            <button class="tab" data-tab="unassigned">Unassigned</button>
+          </div>
+          <button class="btn-outline" id="btnTaskCenter" title="Task Center">📋 Tasks (<span id="taskCountBadge">0</span>)</button>
+          <button class="btn-gold" id="btnNewProfile">+ New Profile</button>
+        </header>
+
+        <!-- Task Center Popover -->
+        <div id="taskCenterPanel" class="task-center hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <b style="color:#f5b81d;">📋 Task Center</b>
+            <button class="btn-outline" id="btnClearTasks" style="padding:3px 8px; font-size:0.75rem;">Clear</button>
+          </div>
+          <div id="taskCenterList" class="task-center-list">No tasks yet.</div>
+        </div>
+
+        <div class="toolbar">
+          <input type="text" id="searchInput" class="search-box" placeholder="Search profiles by name, proxy, group..." />
+          <select id="groupFilter" class="filter-select">
+            <option value="">All Groups</option>
+          </select>
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.85rem; color:#cbd5e1; cursor:pointer; padding:0 6px;">
+            <input type="checkbox" id="filterOpenedOnly" />
+            <span id="openedCountLabel">Opened (0)</span>
+          </label>
+          <button class="btn-outline" id="btnBulkImport">+ Bulk Import</button>
+          <button class="btn-outline" id="btnImportShare">🔐 Import Shared</button>
+          <button class="btn-outline" id="btnExportCsv">Export CSV</button>
+        </div>
+
+        <div id="batchBar" class="batch-bar hidden">
+          <span id="batchCount">0 selected</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-start" id="btnBatchLaunch">▶ Batch Launch</button>
+            <button class="btn-stop" id="btnBatchStop">⏹ Batch Stop</button>
+            <button class="btn-outline" id="btnBatchDelete" style="color:#fca5a5; border-color:rgba(239,68,68,0.4);">🗑️ Delete Selected</button>
+          </div>
+        </div>
+
+        <div id="statusBanner" class="status-banner hidden"></div>
+
+        <div class="table-wrap">
+          <table class="profile-table">
+            <thead>
+              <tr>
+                <th style="width:36px;"><input type="checkbox" id="selectAllProfiles" title="Select All" /></th>
+                <th style="width:42px;">No.</th>
+                <th>Name</th>
+                <th>Proxy</th>
+                <th>Gmail</th>
+                <th>Group</th>
+                <th>Remark</th>
+                <th>Status</th>
+                <th>Browser v.</th>
+                <th>Last edit</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="profilesTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Window Synchronizer View -->
+      <section id="view-synchronizer" class="view">
+        <div class="card-luxury">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+            <div>
+              <h2>🪟 Window Synchronizer</h2>
+              <p class="muted" style="margin-bottom:0;">Control 1 Main window and mirror clicks, typing, scrolling, and navigation across all selected running profiles in real time.</p>
+            </div>
+            <button class="btn-gold" id="btnArrangeGrid">⊞ Auto-Arrange Grid</button>
+          </div>
+
+          <div class="sync-grid">
+            <div class="sync-panel">
+              <h3>1. Select Main &amp; Target Windows</h3>
+              <div class="form-group">
+                <label>Main (Controller) Running Profile</label>
+                <select id="syncMasterSelect" class="input-dark"></select>
+              </div>
+              <div class="form-group">
+                <label>Target Running Profiles (Mirrored)</label>
+                <div id="syncTargetsList" class="checkbox-list"></div>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+                <button class="btn-gold" id="btnSyncStart">▶ Start Synchronizer</button>
+                <button class="btn-stop" id="btnSyncStop">⏹ Stop Sync</button>
+              </div>
+              <div id="syncStatusText" class="sync-status">Status: Idle (Launch 2+ profiles first)</div>
+            </div>
+
+            <div class="sync-panel">
+              <h3>2. Human-Like Anti-Detection &amp; Quick Actions</h3>
+              <div class="sync-toggles">
+                <label><input type="checkbox" id="optSyncClick" checked /> Mirror Clicks</label>
+                <label><input type="checkbox" id="optSyncType" checked /> Mirror Typing</label>
+                <label><input type="checkbox" id="optSyncScroll" checked /> Mirror Scroll</label>
+                <label><input type="checkbox" id="optSyncNav" checked /> Mirror URL Navigation</label>
+              </div>
+              <div class="form-row" style="margin-top:12px;">
+                <div class="form-group">
+                  <label>Random Delay Min (ms)</label>
+                  <input type="number" id="optMinDelay" class="input-dark" value="40" min="0" max="3000" />
+                </div>
+                <div class="form-group">
+                  <label>Random Delay Max (ms)</label>
+                  <input type="number" id="optMaxDelay" class="input-dark" value="220" min="0" max="5000" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Random Click Offset (± pixels)</label>
+                <input type="number" id="optClickOffset" class="input-dark" value="3" min="0" max="20" />
+              </div>
+
+              <div class="form-group" style="margin-top:14px;">
+                <label>Open URL in All Running Windows</label>
+                <div style="display:flex; gap:8px;">
+                  <input type="text" id="syncQuickUrl" class="input-dark" placeholder="https://www.youtube.com/" />
+                  <button class="btn-outline" id="btnSyncNavigate">Go All</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Broadcast Different Text Line-by-Line (1 line per window)</label>
+                <textarea id="syncLinesInput" class="input-dark" rows="3" placeholder="Line 1 for Window 1&#10;Line 2 for Window 2"></textarea>
+                <button class="btn-outline" id="btnSyncLines" style="margin-top:6px;">Send Lines to Targets</button>
+              </div>
+            </div>
+          </div>
+          <div id="syncLogBox" class="log-box">Synchronizer ready.</div>
+        </div>
+      </section>
+
+      <!-- No-Code RPA View -->
+      <section id="view-rpa" class="view">
+        <div class="card-luxury">
+          <h2>🤖 No-Code RPA Automation</h2>
+          <p class="muted">Build visual automation workflows or pick a built-in template and run it across multiple running profiles automatically.</p>
+
+          <div class="sync-grid">
+            <div class="sync-panel">
+              <h3>Templates &amp; Saved Workflows</h3>
+              <div id="rpaTemplatesList" class="rpa-list"></div>
+
+              <h3 style="margin-top:18px;">Target Running Profiles</h3>
+              <div id="rpaTargetsList" class="checkbox-list"></div>
+              <button class="btn-gold" id="btnRunRpa" style="margin-top:12px; width:100%;">▶ Run Selected Workflow</button>
+            </div>
+
+            <div class="sync-panel">
+              <h3>Visual Step Builder</h3>
+              <div class="form-group">
+                <label>Workflow Name</label>
+                <input type="text" id="rpaNameInput" class="input-dark" placeholder="e.g. Daily YouTube Warm-Up" />
+              </div>
+
+              <div class="rpa-add-step">
+                <select id="rpaStepAction" class="input-dark">
+                  <option value="goto">Open URL</option>
+                  <option value="wait">Wait (seconds)</option>
+                  <option value="scroll">Scroll (px)</option>
+                  <option value="click">Click Selector</option>
+                  <option value="type">Type Text</option>
+                  <option value="key">Press Key</option>
+                </select>
+                <input type="text" id="rpaStepSelector" class="input-dark" placeholder="CSS Selector (for click/type)" />
+                <input type="text" id="rpaStepValue" class="input-dark" placeholder="URL / Seconds / Text / px" />
+                <button class="btn-outline" id="btnAddRpaStep">+ Add Step</button>
+              </div>
+
+              <div id="rpaStepsList" class="rpa-steps-list"></div>
+
+              <div style="display:flex; gap:8px; margin-top:12px;">
+                <button class="btn-gold" id="btnSaveRpa">Save Workflow</button>
+                <button class="btn-outline" id="btnClearRpa">Clear Steps</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="rpaLogBox" class="log-box">RPA engine ready.</div>
+        </div>
+      </section>
+
+      <!-- Social Unlock View -->
+      <section id="view-social-unlock" class="view">
+        <div class="card-luxury">
+          <h2>🎁 Unlock 10 Profiles FREE (Social Media Task)</h2>
+          <p class="muted">By default, Free users get <b>3 profiles</b>. Follow & Subscribe to Ibrahim Khan's official pages below to instantly unlock <b>10 profiles FREE</b>!</p>
+          <div class="social-grid">
+            <div class="social-card">
+              <h3>📸 Instagram</h3>
+              <p>Follow @khanibrahim.2</p>
+              <button class="btn-gold" id="btnFollowIG">Follow on Instagram</button>
+              <div class="social-status" id="statusIG">Pending</div>
+            </div>
+            <div class="social-card">
+              <h3>📘 Facebook</h3>
+              <p>Follow Official Facebook Page</p>
+              <button class="btn-gold" id="btnFollowFB">Follow on Facebook</button>
+              <div class="social-status" id="statusFB">Pending</div>
+            </div>
+            <div class="social-card">
+              <h3>▶️ YouTube</h3>
+              <p>Subscribe Official Channel</p>
+              <button class="btn-gold" id="btnFollowYT">Subscribe on YouTube</button>
+              <div class="social-status" id="statusYT">Optional / Coming Soon</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Extensions View -->
+      <section id="view-extensions" class="view">
+        <div class="card-luxury">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+            <div>
+              <h2>🧩 Chrome Extensions Manager</h2>
+              <p class="muted" style="margin-bottom:0;">Add unpacked Chrome extensions (e.g. VidIQ, TubeBuddy, AdBlocker) — automatically loaded into launched profiles.</p>
+            </div>
+            <button class="btn-gold" id="btnAddExtension">+ Add Extension Folder</button>
+          </div>
+          <div id="extensionsList"></div>
+        </div>
+      </section>
+
+      <!-- Proxy Library View -->
+      <section id="view-proxy-library" class="view">
+        <div class="card-luxury">
+          <h2>🌐 Proxy Library</h2>
+          <p class="muted">Proxies attached to your profiles appear here. Use <code>ip:port:username:password</code> in any profile for instant auto-split.</p>
+          <div id="proxyLibraryList"></div>
+        </div>
+      </section>
+
+      <!-- Proxy Shop View -->
+      <section id="view-proxy-shop" class="view">
+        <div class="card-luxury">
+          <h2>🛒 Apex Static Residential Proxy Shop</h2>
+          <p class="muted">100% Dedicated Static Residential (ISP) Proxies — Best for Multi-Channel YouTube, Gmail, Facebook &amp; Instagram.</p>
+          <div class="shop-grid">
+            <div class="shop-item">
+              <h3>1 Static Proxy</h3>
+              <div class="price">₹299 / mo</div>
+              <p>1 Channel &bull; Fixed ISP IP &bull; Instant Setup</p>
+            </div>
+            <div class="shop-item">
+              <h3>5 Proxies Pack</h3>
+              <div class="price">₹1,399 / mo</div>
+              <p>5 Channels &bull; USA/UK/CA &bull; Save ₹96</p>
+            </div>
+            <div class="shop-item">
+              <h3>10 Proxies Pack</h3>
+              <div class="price">₹2,499 / mo</div>
+              <p>10 Channels &bull; Best Value &bull; Save ₹491</p>
+            </div>
+            <div class="shop-item">
+              <h3>25 Agency Pack</h3>
+              <div class="price">₹5,499 / mo</div>
+              <p>25 Channels &bull; Priority Support &bull; Bulk</p>
+            </div>
+          </div>
+          <p class="muted" style="margin-top:16px;">Every proxy is pre-tested for <b>100/100 Apex Trust Score</b> with fixed IP &amp; zero location jumps.</p>
+        </div>
+      </section>
+
+      <!-- Settings View -->
+      <section id="view-settings" class="view">
+        <div class="card-luxury">
+          <h2>⚙️ Settings & Admin Unlock</h2>
+          <div class="setting-row">
+            <label>Admin License Key (Unlimited Profiles):</label>
+            <div style="display:flex; gap:8px;">
+              <input type="password" id="adminKeyInput" class="input-dark" placeholder="Enter Admin Key..." />
+              <button class="btn-gold" id="btnUnlockAdmin">Unlock Admin</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <span>Cloud Saving: <b>OFF (100% Local on your PC)</b></span>
+          </div>
+          <div class="setting-row">
+            <span>Kill-Switch (Fail-Closed): <b>ON (Real IP never leaks)</b></span>
+          </div>
+          <div class="setting-row">
+            <span>Auto-Open WhatIsMyIPAddress on Proxy Launch: <b>ON</b></span>
+          </div>
+          <div class="setting-row">
+            <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+              <input type="checkbox" id="optVoiceFeedback" checked />
+              <span>🔊 <b>Important Voice Alerts:</b> Clean voice on Proxy Check, Health Check, Launch, RPA &amp; Share</span>
+            </label>
+            <button class="btn-outline" id="btnTestVoice" style="padding:5px 12px; font-size:0.8rem;">Test Voice</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Trash View -->
+      <section id="view-trash" class="view">
+        <div class="card-luxury">
+          <h2>🗑️ Trash</h2>
+          <div id="trashList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- New / Edit Profile Modal (AdsPower 5-Tab + Live Overview Pattern) -->
+  <div id="profileModal" class="modal hidden">
+    <div class="modal-content modal-wide">
+      <div class="modal-header">
+        <h3 id="modalTitle">New Browser Profile</h3>
+        <button class="modal-close" id="btnCloseModal">✕</button>
+      </div>
+      <div class="modal-split">
+        <div class="modal-left">
+          <div class="modal-tabs" id="modalTabs">
+            <button class="modal-tab active" data-mtab="general">General</button>
+            <button class="modal-tab" data-mtab="proxy">Proxy</button>
+            <button class="modal-tab" data-mtab="platform">Platform</button>
+            <button class="modal-tab" data-mtab="fingerprint">Fingerprint</button>
+            <button class="modal-tab" data-mtab="advanced">Advanced</button>
+          </div>
+
+          <div class="modal-body">
+            <!-- Tab 1: General -->
+            <div class="mtab-pane active" id="mtab-general">
+              <div class="form-group">
+                <label>Load Profile Template (Optional)</label>
+                <div style="display:flex; gap:8px;">
+                  <select id="profTemplatePicker" class="input-dark">
+                    <option value="">-- No Template --</option>
+                  </select>
+                  <button class="btn-outline" id="btnSaveAsTemplate" type="button">Save as Template</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Profile Name</label>
+                <input type="text" id="profName" class="input-dark" placeholder="e.g. USA YouTube 1" />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Browser Engine</label>
+                  <select id="profEngine" class="input-dark">
+                    <option value="camoufox">Auto Stealth — Apex Fox (Recommended)</option>
+                    <option value="chrome">Apex Chrome (Rebrowser CDP Stealth)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Operating System</label>
+                  <select id="profOs" class="input-dark">
+                    <option value="Windows">Windows</option>
+                    <option value="macOS">macOS</option>
+                    <option value="Linux">Linux</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Group</label>
+                <input type="text" id="profGroup" class="input-dark" placeholder="Social Media" />
+              </div>
+              <div class="form-group">
+                <label>Tags (comma separated)</label>
+                <input type="text" id="profTags" class="input-dark" placeholder="yt, usa" />
+              </div>
+              <div class="form-group">
+                <label>Cookie Import (JSON array format — optional)</label>
+                <textarea id="profCookies" class="input-dark" rows="3" placeholder='[{"name":"session","value":"...","domain":".youtube.com"}]'></textarea>
+              </div>
+              <div class="form-group">
+                <label>Remark / Notes</label>
+                <input type="text" id="profRemark" class="input-dark" placeholder="Enter remark..." />
+              </div>
+            </div>
+
+            <!-- Tab 2: Proxy -->
+            <div class="mtab-pane" id="mtab-proxy">
+              <div class="form-group">
+                <label>Pick from Saved Proxies (Optional)</label>
+                <select id="savedProxyPicker" class="input-dark">
+                  <option value="">-- Select a saved proxy --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Primary Proxy (Paste <code>ip:port:username:password</code> — Leave empty for Direct Anti-Detect)</label>
+                <div style="display:flex; gap:8px;">
+                  <input type="text" id="profProxy" class="input-dark" placeholder="104.252.179.155:8065:user:pass" />
+                  <button class="btn-outline" id="btnTestProxyModal">Check the network</button>
+                </div>
+                <div id="proxyTestResult" class="proxy-test-result"></div>
+              </div>
+              <div class="form-group">
+                <label>Backup Proxy — Auto-Failover (Optional — auto-used if Primary Proxy drops)</label>
+                <input type="text" id="profBackupProxy" class="input-dark" placeholder="backup-ip:port:user:pass" />
+              </div>
+            </div>
+
+            <!-- Tab 3: Platform & Startup Tabs -->
+            <div class="mtab-pane" id="mtab-platform">
+              <div class="form-group">
+                <label>Startup Tabs (Enter URLs, 1 URL per line — auto-opens on launch)</label>
+                <textarea id="profStartupTabs" class="input-dark" rows="4" placeholder="https://www.youtube.com/&#10;https://studio.youtube.com/"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Gmail / Platform Accounts (Max 3 labels — passwords never stored)</label>
+                <div style="display:flex; gap:8px;">
+                  <input type="text" id="profGmailInput" class="input-dark" placeholder="example@gmail.com" />
+                  <button class="btn-outline" id="btnAddGmail">+ Add</button>
+                </div>
+                <div id="gmailList" class="gmail-chips"></div>
+                <div id="gmailWarning" class="warning-text hidden">Google can link multiple Gmails in the same profile — 1 Gmail per profile is safest for YouTube multi-channel, 3 is allowed.</div>
+              </div>
+              <div class="form-group" style="margin-top:12px;">
+                <label>Built-in 2FA Authenticator Key (TOTP Secret — Google / YouTube / FB)</label>
+                <div style="display:flex; gap:8px;">
+                  <input type="text" id="profTotpSecret" class="input-dark" placeholder="e.g. JBSWY3DPEHPK3PXP" />
+                  <button class="btn-outline" id="btnGetTotpModal">🔑 Get OTP</button>
+                </div>
+                <div id="totpResultBox" class="proxy-test-result" style="color:#f5b81d;"></div>
+              </div>
+            </div>
+
+            <!-- Tab 4: Fingerprint -->
+            <div class="mtab-pane" id="mtab-fingerprint">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>WebRTC Mode</label>
+                  <select id="profWebrtc" class="input-dark">
+                    <option value="altered">Proxy UDP / Altered (Recommended)</option>
+                    <option value="disabled">Disabled</option>
+                    <option value="real">Real</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Screen Resolution</label>
+                  <select id="profScreen" class="input-dark">
+                    <option value="auto">Auto / Random</option>
+                    <option value="1920x1080">1920 × 1080</option>
+                    <option value="1366x768">1366 × 768</option>
+                    <option value="1536x864">1536 × 864</option>
+                    <option value="1440x900">1440 × 900</option>
+                    <option value="2560x1440">2560 × 1440</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Timezone</label>
+                  <input type="text" id="profTimezone" class="input-dark" placeholder="America/New_York (or auto via IP)" />
+                </div>
+                <div class="form-group">
+                  <label>Language / Locale</label>
+                  <input type="text" id="profLocale" class="input-dark" placeholder="en-US" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 5: Advanced & Hardware Noise -->
+            <div class="mtab-pane" id="mtab-advanced">
+              <div class="form-group">
+                <label>Hardware Noise Protection</label>
+                <div class="sync-toggles">
+                  <label><input type="checkbox" id="noiseCanvas" checked /> Canvas Noise</label>
+                  <label><input type="checkbox" id="noiseWebgl" checked /> WebGL Image</label>
+                  <label><input type="checkbox" id="noiseAudio" checked /> AudioContext</label>
+                  <label><input type="checkbox" id="noiseMedia" checked /> Media Device</label>
+                  <label><input type="checkbox" id="noiseRects" checked /> ClientRects</label>
+                  <label><input type="checkbox" id="noiseSpeech" checked /> SpeechVoices</label>
+                </div>
+              </div>
+              <div class="form-group" style="margin-top:14px;">
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                  <input type="checkbox" id="profRandomStartup" />
+                  <span><b>Random Fingerprint on Startup</b> (Generate a fresh fingerprint every launch)</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Live Overview Panel -->
+        <aside class="modal-overview">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h4 style="color:#f5b81d;">Overview</h4>
+            <button class="btn-outline" id="btnNewFingerprint" style="padding:5px 10px; font-size:0.78rem;">↻ New fingerprint</button>
+          </div>
+          <div id="fpOverviewList" class="overview-list"></div>
+        </aside>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" id="btnCancelModal">Cancel</button>
+        <button class="btn-gold" id="btnSaveProfile">OK / Save Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk Import Modal -->
+  <div id="bulkImportModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Bulk Import Profiles</h3>
+        <button class="modal-close" id="btnCloseBulkModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted" style="margin-bottom:10px;">Paste 1 profile per line: <code>Name, ip:port:user:pass, Group, tag1;tag2</code> (Proxy, Group, Tags are optional).</p>
+        <textarea id="bulkImportText" class="input-dark" rows="8" placeholder="USA YT 1, 104.252.179.155:8065:user:pass, YouTube, usa;main&#10;USA YT 2, , YouTube, backup"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" id="btnCancelBulkModal">Cancel</button>
+        <button class="btn-gold" id="btnConfirmBulkImport">Import Profiles</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Encrypted Profile Share / Import Modal -->
+  <div id="shareModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="shareModalTitle">Share Encrypted Profile</h3>
+        <button class="modal-close" id="btnCloseShareModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted" id="shareModalDesc" style="margin-bottom:12px;">Enter a password to encrypt this profile (.apexprofile) before sharing with your team.</p>
+        <div class="form-group">
+          <label>Encryption Password (min 4 characters)</label>
+          <input type="password" id="sharePasswordInput" class="input-dark" placeholder="Enter password..." />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" id="btnCancelShareModal">Cancel</button>
+        <button class="btn-gold" id="btnConfirmShareModal">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3-Dot Context Menu -->
+  <div id="contextMenu" class="context-menu hidden"></div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
