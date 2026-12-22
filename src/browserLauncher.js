@@ -2,7 +2,45 @@
 // Engine 1: Rebrowser Chromium (CDP Stealth) | Engine 2: Camoufox (C++ Patched Firefox)
 process.env.REBROWSER_PATCHES_RUNTIME_FIX_MODE = process.env.REBROWSER_PATCHES_RUNTIME_FIX_MODE || 'addBinding';
 const { chromium } = require('rebrowser-playwright-core');
+const { execFile } = require('child_process');
 const path = require('path');
+
+function applyApexWindowIcon(iconPath) {
+  if (process.platform !== 'win32' || !fs.existsSync(iconPath)) return;
+  const psScript = `
+    Add-Type -TypeDefinition @"
+    using System;
+    using System.Runtime.InteropServices;
+    public class WinIcon {
+      [DllImport("user32.dll", CharSet=CharSet.Auto)]
+      public static extern IntPtr SendMessage(IntPtr hWnd, int Msg, IntPtr wParam, IntPtr lParam);
+      [DllImport("user32.dll")]
+      public static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
+      [DllImport("user32.dll")]
+      public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+      [DllImport("user32.dll")]
+      public static extern bool IsWindowVisible(IntPtr hWnd);
+      public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+    }
+"@;
+    Add-Type -AssemblyName System.Drawing;
+    $ico = New-Object System.Drawing.Icon("${iconPath.replace(/\\/g, '\\\\')}");
+    $procs = Get-Process -Name chrome,msedge,camoufox,firefox -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id;
+    [WinIcon]::EnumWindows({
+      param($hwnd, $lparam)
+      if ([WinIcon]::IsWindowVisible($hwnd)) {
+        [uint32]$pidOut = 0;
+        [WinIcon]::GetWindowThreadProcessId($hwnd, [ref]$pidOut) | Out-Null;
+        if ($procs -contains [int]$pidOut) {
+          [WinIcon]::SendMessage($hwnd, 0x0080, [IntPtr]0, $ico.Handle) | Out-Null;
+          [WinIcon]::SendMessage($hwnd, 0x0080, [IntPtr]1, $ico.Handle) | Out-Null;
+        }
+      }
+      return $true;
+    }, [IntPtr]::Zero) | Out-Null;
+  `;
+  execFile('powershell.exe', ['-NoProfile', '-WindowStyle', 'Hidden', '-Command', psScript], () => {});
+}
 const fs = require('fs');
 const { buildStealthScript, generateFingerprint } = require('./fingerprint');
 const { checkProxy, createProfileTunnel, closeProfileTunnel } = require('./proxy');
@@ -99,6 +137,7 @@ async function launchProfile(profile, dataRoot, onStatus) {
         '--no-first-run',
         '--no-default-browser-check',
         '--disable-quic',
+        '--test-type',
         '--force-webrtc-ip-handling-policy=disable_non_proxied_udp',
         `--window-size=${fp.screen?.width || 1366},${fp.screen?.height || 768}`
       ];
@@ -175,6 +214,11 @@ async function launchProfile(profile, dataRoot, onStatus) {
     }
 
     activeSessions.set(profile.id, { context, tunnelUrl });
+
+    // Apply custom Apex Browser icon to launched profile window on Windows taskbar
+    const icoPath = path.join(__dirname, '..', 'icon.ico');
+    setTimeout(() => applyApexWindowIcon(icoPath), 1200);
+    setTimeout(() => applyApexWindowIcon(icoPath), 3000);
 
     context.on('close', async () => {
       activeSessions.delete(profile.id);
