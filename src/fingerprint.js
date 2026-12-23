@@ -63,25 +63,44 @@ function generateFingerprint(profileId, overrides = {}) {
   const memory = DEVICE_MEMORIES[Math.floor(rand() * DEVICE_MEMORIES.length)];
   const os = overrides.os || 'Windows';
 
+  const isMobile = os === 'Android' || os === 'iPhone';
+  const mobileScreens = {
+    Android: [{ width: 412, height: 915 }, { width: 393, height: 873 }, { width: 360, height: 800 }],
+    iPhone: [{ width: 390, height: 844 }, { width: 430, height: 932 }, { width: 375, height: 812 }]
+  };
+  const finalRes = overrides.screen || (isMobile ? mobileScreens[os][Math.floor(rand() * mobileScreens[os].length)] : res);
+
+  const mobileWebgl = {
+    Android: { vendor: 'Qualcomm', renderer: 'Adreno (TM) 740' },
+    iPhone: { vendor: 'Apple Inc.', renderer: 'Apple GPU' }
+  };
+  const finalWebgl = isMobile ? mobileWebgl[os] : webgl;
+
   const uaByOs = {
     Windows: `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeMajor}.0.0.0 Safari/537.36`,
     macOS: `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeMajor}.0.0.0 Safari/537.36`,
-    Linux: `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeMajor}.0.0.0 Safari/537.36`
+    Linux: `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeMajor}.0.0.0 Safari/537.36`,
+    Android: `Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeMajor}.0.0.0 Mobile Safari/537.36`,
+    iPhone: `Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/${chromeMajor}.0.0.0 Mobile/15E148 Safari/604.1`
   };
-  const platformByOs = { Windows: 'Win32', macOS: 'MacIntel', Linux: 'Linux x86_64' };
+  const platformByOs = { Windows: 'Win32', macOS: 'MacIntel', Linux: 'Linux x86_64', Android: 'Linux armv8l', iPhone: 'iPhone' };
 
   return {
     seed,
     os,
+    isMobile,
+    hasTouch: isMobile,
+    deviceScaleFactor: isMobile ? 3 : 1,
+    maxTouchPoints: isMobile ? 5 : 0,
     userAgent: uaByOs[os] || uaByOs.Windows,
     chromeMajor,
     chromeFull,
     platform: platformByOs[os] || 'Win32',
-    screen: res,
-    hardwareConcurrency: cores,
-    deviceMemory: memory,
-    webglVendor: overrides.webglVendor || webgl.vendor,
-    webglRenderer: overrides.webglRenderer || webgl.renderer,
+    screen: finalRes,
+    hardwareConcurrency: isMobile ? 8 : cores,
+    deviceMemory: isMobile ? 8 : memory,
+    webglVendor: overrides.webglVendor || finalWebgl.vendor,
+    webglRenderer: overrides.webglRenderer || finalWebgl.renderer,
     canvasNoise: (rand() * 0.0001 + 0.00001).toFixed(7),
     audioNoise: (rand() * 0.00001 + 0.000001).toFixed(8),
     locale: overrides.locale || 'en-US',
@@ -119,19 +138,22 @@ function buildStealthScript(fp, options = {}) {
     Object.defineProperty(navigator, 'platform', { get: () => '${fp.platform || 'Win32'}', configurable: true });
     Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => ${fp.hardwareConcurrency || 8}, configurable: true });
     Object.defineProperty(navigator, 'deviceMemory', { get: () => ${fp.deviceMemory || 8}, configurable: true });
+    Object.defineProperty(navigator, 'maxTouchPoints', { get: () => ${fp.maxTouchPoints || 0}, configurable: true });
   } catch (e) {}
 
   // 3. Spoof Client Hints (Sec-CH-UA / userAgentData)
   try {
     const major = '${fp.chromeMajor || '132'}';
+    const isMob = ${Boolean(fp.isMobile)};
+    const platName = '${fp.os === 'macOS' ? 'macOS' : fp.os === 'Linux' ? 'Linux' : fp.os === 'Android' ? 'Android' : fp.os === 'iPhone' ? 'iOS' : 'Windows'}';
     const uaData = {
       brands: [
         { brand: 'Not A(Brand', version: '8' },
         { brand: 'Chromium', version: major },
         { brand: 'Google Chrome', version: major }
       ],
-      mobile: false,
-      platform: 'Windows',
+      mobile: isMob,
+      platform: platName,
       getHighEntropyValues: async (hints) => ({
         architecture: 'x86',
         bitness: '64',
