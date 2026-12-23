@@ -2,6 +2,7 @@ const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const https = require('https');
 const { generateFingerprint } = require('./src/fingerprint');
 const { parseProxyString, checkProxy } = require('./src/proxy');
 const { launchProfile, stopProfile, isProfileRunning, getActiveSessions } = require('./src/browserLauncher');
@@ -38,7 +39,7 @@ function loadDB() {
         unlocked10: false
       },
       adminUnlocked: IS_ADMIN_BUILD,
-      plan: IS_ADMIN_BUILD ? 'Admin (Unlimited)' : 'Free (3 Profiles)',
+      plan: IS_ADMIN_BUILD ? 'Admin (Unlimited)' : 'Free (10 Profiles)',
       settings: {
         cloudSaving: false,
         savePasswords: true,
@@ -62,8 +63,8 @@ function saveDB(db) {
 
 function getProfileLimit(db) {
   if (IS_ADMIN_BUILD || db.adminUnlocked) return Infinity;
-  if (db.socialUnlock?.unlocked10) return 10;
-  return 3;
+  if (db.socialUnlock?.unlocked10) return 15;
+  return 10;
 }
 
 function createWindow() {
@@ -397,6 +398,93 @@ ipcMain.handle('delete-profile-template', (event, id) => {
   db.profileTemplates = (db.profileTemplates || []).filter((t) => t.id !== id);
   saveDB(db);
   return { ok: true, templates: db.profileTemplates };
+});
+
+// Built-in Check for Updates (Checks latest GitHub Release & triggers installer download)
+ipcMain.handle('check-app-update', async () => {
+  const currentVersion = app.getVersion() || '1.3.0';
+  return await new Promise((resolve) => {
+    const req = https.get(
+      'https://api.github.com/repos/ibrahimkhan007886-hub/apex-browser/releases/latest',
+      { headers: { 'User-Agent': 'Apex-Browser-Updater' }, timeout: 10000 },
+      (res) => {
+        let data = '';
+        res.on('data', (c) => (data += c));
+        res.on('end', () => {
+          try {
+            const json = JSON.parse(data);
+            const latestTag = String(json.tag_name || '').replace(/^v/i, '');
+            const exeAsset = (json.assets || []).find((a) => a.name && a.name.endsWith('.exe'));
+            resolve({
+              ok: true,
+              currentVersion,
+              latestVersion: latestTag || currentVersion,
+              publishedAt: json.published_at || '',
+              downloadUrl: exeAsset ? exeAsset.browser_download_url : json.html_url
+            });
+          } catch (e) {
+            resolve({ ok: false, error: 'Failed to parse update info' });
+          }
+        });
+      }
+    );
+    req.on('error', (err) => resolve({ ok: false, error: err.message }));
+    req.on('timeout', () => { req.destroy(); resolve({ ok: false, error: 'Update check timed out' }); });
+  });
+});
+
+function downloadWithRedirects(url, destPath, onProgress) {
+  return new Promise((resolve, reject) => {
+    const get = (targetUrl, redirects = 0) => {
+      if (redirects > 6) return reject(new Error('Too many redirects'));
+      https.get(targetUrl, { headers: { 'User-Agent': 'Apex-Browser-Updater' } }, (res) => {
+        if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+          return get(res.headers.location, redirects + 1);
+        }
+        if (res.statusCode !== 200) {
+          return reject(new Error(`Download failed (HTTP ${res.statusCode})`));
+        }
+        const total = parseInt(res.headers['content-length'] || '0', 10);
+        let received = 0;
+        const file = fs.createWriteStream(destPath);
+        res.on('data', (chunk) => {
+          received += chunk.length;
+          if (total > 0 && onProgress) {
+            onProgress(Math.round((received / total) * 100));
+          }
+        });
+        res.pipe(file);
+        file.on('finish', () => {
+          file.close(() => resolve(destPath));
+        });
+        file.on('error', (err) => {
+          try { fs.unlinkSync(destPath); } catch (_) {}
+          reject(err);
+        });
+      }).on('error', reject);
+    };
+    get(url);
+  });
+}
+
+ipcMain.handle('download-and-install-update', async (event, downloadUrl) => {
+  if (!downloadUrl) return { ok: false, error: 'Missing download URL' };
+  const os = require('os');
+  const { spawn } = require('child_process');
+  const dest = path.join(os.tmpdir(), 'Apex-Browser-Update.exe');
+  try {
+    await downloadWithRedirects(downloadUrl, dest, (pct) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('update-progress', pct);
+      }
+    });
+    const child = spawn(dest, [], { detached: true, stdio: 'ignore' });
+    child.unref();
+    setTimeout(() => app.quit(), 600);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
 });
 
 // Profile Trust Score / Health Check

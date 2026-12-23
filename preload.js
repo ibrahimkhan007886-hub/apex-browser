@@ -26,6 +26,8 @@ contextBridge.exposeInMainWorld('apexAPI', {
   removeExtension: (id) => ipcRenderer.invoke('remove-extension', id),
   saveProfileTemplate: (tpl) => ipcRenderer.invoke('save-profile-template', tpl),
   deleteProfileTemplate: (id) => ipcRenderer.invoke('delete-profile-template', id),
+  checkAppUpdate: () => ipcRenderer.invoke('check-app-update'),
+  downloadAndInstallUpdate: (url) => ipcRenderer.invoke('download-and-install-update', url),
   profileHealthCheck: (id) => ipcRenderer.invoke('profile-health-check', id),
   exportEncryptedProfile: (id, password) => ipcRenderer.invoke('export-encrypted-profile', { id, password }),
   importEncryptedProfile: (password) => ipcRenderer.invoke('import-encrypted-profile', password),
@@ -46,5 +48,6 @@ contextBridge.exposeInMainWorld('apexAPI', {
 
   onStatusUpdate: (cb) => ipcRenderer.on('profile-status-update', (_, data) => cb(data)),
   onRpaLog: (cb) => ipcRenderer.on('rpa-log', (_, msg) => cb(msg)),
-  onSyncLog: (cb) => ipcRenderer.on('sync-log', (_, msg) => cb(msg))
+  onSyncLog: (cb) => ipcRenderer.on('sync-log', (_, msg) => cb(msg)),
+  onUpdateProgress: (cb) => ipcRenderer.on('update-progress', (_, pct) => cb(pct))
 });

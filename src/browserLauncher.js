@@ -5,13 +5,54 @@ const { chromium } = require('rebrowser-playwright-core');
 const { execFile } = require('child_process');
 const path = require('path');
 
-function applyApexWindowIcon(iconPath) {
-  if (process.platform !== 'win32' || !fs.existsSync(iconPath)) return;
+function applyApexWindowIcon(pngPath, icoFallbackPath, badgeLabel, profileId) {
+  if (process.platform !== 'win32') return;
+  const imgSource = fs.existsSync(pngPath) ? pngPath : icoFallbackPath;
+  if (!fs.existsSync(imgSource)) return;
+
+  const badge = String(badgeLabel || 'A').slice(0, 3);
+  const safeId = String(profileId || 'default').replace(/[^a-zA-Z0-9_-]/g, '');
   const psScript = `
+    Add-Type -AssemblyName System.Drawing;
+    $outIco = [System.IO.Path]::Combine([System.IO.Path]::GetTempPath(), "apex_prof_${safeId}.ico");
+    try {
+      $src = [System.Drawing.Image]::FromFile("${imgSource.replace(/\\/g, '\\\\')}");
+      $bmp = New-Object System.Drawing.Bitmap(256, 256);
+      $g = [System.Drawing.Graphics]::FromImage($bmp);
+      $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias;
+      $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic;
+      $g.DrawImage($src, 0, 0, 256, 256);
+      $bgBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(245, 245, 184, 29));
+      $borderPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 10, 22, 40), 6);
+      $g.FillEllipse($bgBrush, 140, 140, 108, 108);
+      $g.DrawEllipse($borderPen, 140, 140, 108, 108);
+      $font = New-Object System.Drawing.Font("Segoe UI", 54, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel);
+      $txtBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 10, 22, 40));
+      $sf = New-Object System.Drawing.StringFormat;
+      $sf.Alignment = [System.Drawing.StringAlignment]::Center;
+      $sf.LineAlignment = [System.Drawing.StringAlignment]::Center;
+      $g.DrawString("${badge}", $font, $txtBrush, (New-Object System.Drawing.RectangleF(140, 142, 108, 108)), $sf);
+      $g.Dispose(); $src.Dispose();
+      $ms = New-Object System.IO.MemoryStream;
+      $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png);
+      $bmp.Dispose();
+      $pngBytes = $ms.ToArray(); $ms.Dispose();
+      $fs = [System.IO.File]::Create($outIco);
+      $bw = New-Object System.IO.BinaryWriter($fs);
+      $bw.Write([uint16]0); $bw.Write([uint16]1); $bw.Write([uint16]1);
+      $bw.Write([byte]0); $bw.Write([byte]0); $bw.Write([byte]0); $bw.Write([byte]0);
+      $bw.Write([uint16]1); $bw.Write([uint16]32);
+      $bw.Write([uint32]$pngBytes.Length); $bw.Write([uint32]22);
+      $bw.Write($pngBytes); $bw.Close(); $fs.Close();
+    } catch {}
+
+    $icoToUse = if (Test-Path $outIco) { $outIco } else { "${icoFallbackPath.replace(/\\/g, '\\\\')}" };
+    if (-not (Test-Path $icoToUse)) { return; }
+
     Add-Type -TypeDefinition @"
     using System;
     using System.Runtime.InteropServices;
-    public class WinIcon {
+    public class WinApexIcon {
       [DllImport("user32.dll", CharSet=CharSet.Auto)]
       public static extern IntPtr SendMessage(IntPtr hWnd, int Msg, IntPtr wParam, IntPtr lParam);
       [DllImport("user32.dll")]
@@ -21,25 +62,81 @@ function applyApexWindowIcon(iconPath) {
       [DllImport("user32.dll")]
       public static extern bool IsWindowVisible(IntPtr hWnd);
       public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+
+      [StructLayout(LayoutKind.Sequential, Pack = 4)]
+      public struct PROPERTYKEY { public Guid fmtid; public uint pid; }
+
+      [ComImport, Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+      public interface IPropertyStore {
+        int GetCount(out uint cProps);
+        int GetAt(uint iProp, out PROPERTYKEY pkey);
+        int GetValue(ref PROPERTYKEY key, [Out] IntPtr pv);
+        int SetValue(ref PROPERTYKEY key, IntPtr pv);
+        int Commit();
+      }
+
+      [DllImport("shell32.dll")]
+      public static extern int SHGetPropertyStoreForWindow(IntPtr hwnd, ref Guid iid, out IPropertyStore propertyStore);
+
+      [StructLayout(LayoutKind.Sequential)]
+      public struct PROPVARIANT {
+        public ushort vt; public ushort w1; public ushort w2; public ushort w3;
+        public IntPtr pwszVal; public IntPtr p2;
+      }
+
+      public static void SetAppIdAndIcon(IntPtr hwnd, string appId, string iconPath) {
+        try {
+          Guid iid = new Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99");
+          IPropertyStore store;
+          if (SHGetPropertyStoreForWindow(hwnd, ref iid, out store) == 0 && store != null) {
+            PROPERTYKEY pkId = new PROPERTYKEY { fmtid = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), pid = 5 };
+            PROPERTYKEY pkIcon = new PROPERTYKEY { fmtid = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), pid = 3 };
+            SetStringProp(store, ref pkId, appId);
+            SetStringProp(store, ref pkIcon, iconPath + ",0");
+            store.Commit();
+            Marshal.ReleaseComObject(store);
+          }
+        } catch {}
+      }
+
+      private static void SetStringProp(IPropertyStore store, ref PROPERTYKEY key, string val) {
+        PROPVARIANT pv = new PROPVARIANT();
+        pv.vt = 31; // VT_LPWSTR
+        pv.pwszVal = Marshal.StringToCoTaskMemUni(val);
+        IntPtr ptr = Marshal.AllocHGlobal(Marshal.SizeOf(pv));
+        Marshal.StructureToPtr(pv, ptr, false);
+        store.SetValue(ref key, ptr);
+        Marshal.FreeCoTaskMem(pv.pwszVal);
+        Marshal.FreeHGlobal(ptr);
+      }
     }
 "@;
-    Add-Type -AssemblyName System.Drawing;
-    $ico = New-Object System.Drawing.Icon("${iconPath.replace(/\\/g, '\\\\')}");
+    $ico = New-Object System.Drawing.Icon($icoToUse);
     $procs = Get-Process -Name chrome,msedge,camoufox,firefox -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id;
-    [WinIcon]::EnumWindows({
+    [WinApexIcon]::EnumWindows({
       param($hwnd, $lparam)
-      if ([WinIcon]::IsWindowVisible($hwnd)) {
+      if ([WinApexIcon]::IsWindowVisible($hwnd)) {
         [uint32]$pidOut = 0;
-        [WinIcon]::GetWindowThreadProcessId($hwnd, [ref]$pidOut) | Out-Null;
+        [WinApexIcon]::GetWindowThreadProcessId($hwnd, [ref]$pidOut) | Out-Null;
         if ($procs -contains [int]$pidOut) {
-          [WinIcon]::SendMessage($hwnd, 0x0080, [IntPtr]0, $ico.Handle) | Out-Null;
-          [WinIcon]::SendMessage($hwnd, 0x0080, [IntPtr]1, $ico.Handle) | Out-Null;
+          [WinApexIcon]::SetAppIdAndIcon($hwnd, "com.apexaimedia.profile.${safeId}", $icoToUse);
+          [WinApexIcon]::SendMessage($hwnd, 0x0080, [IntPtr]0, $ico.Handle) | Out-Null;
+          [WinApexIcon]::SendMessage($hwnd, 0x0080, [IntPtr]1, $ico.Handle) | Out-Null;
         }
       }
       return $true;
     }, [IntPtr]::Zero) | Out-Null;
   `;
-  execFile('powershell.exe', ['-NoProfile', '-WindowStyle', 'Hidden', '-Command', psScript], () => {});
+  const os = require('os');
+  const tmpPs1 = path.join(os.tmpdir(), `apex_icon_${safeId}.ps1`);
+  try {
+    fs.writeFileSync(tmpPs1, psScript, 'utf8');
+  } catch (_) {
+    return;
+  }
+  execFile('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', tmpPs1], () => {
+    try { fs.unlinkSync(tmpPs1); } catch (_) {}
+  });
 }
 const fs = require('fs');
 const { buildStealthScript, generateFingerprint } = require('./fingerprint');
@@ -154,12 +251,16 @@ async function launchProfile(profile, dataRoot, onStatus) {
         args.push(`--proxy-server=${tunnelUrl}`);
       }
 
+      const isMob = Boolean(fp?.isMobile);
       context = await chromium.launchPersistentContext(userDataDir, {
         executablePath: executablePath || undefined,
         headless: false,
         args,
         ignoreDefaultArgs: ['--enable-automation'],
-        viewport: null,
+        viewport: isMob ? { width: fp.screen?.width || 412, height: fp.screen?.height || 915 } : null,
+        isMobile: isMob,
+        hasTouch: isMob,
+        deviceScaleFactor: isMob ? (fp.deviceScaleFactor || 3) : 1,
         userAgent: fp.userAgent,
         locale: geoInfo?.countryCode === 'US' ? 'en-US' : (fp.locale || 'en-US'),
         timezoneId: geoInfo?.timezone || fp.timezone || 'America/New_York',
@@ -215,10 +316,12 @@ async function launchProfile(profile, dataRoot, onStatus) {
 
     activeSessions.set(profile.id, { context, tunnelUrl });
 
-    // Apply custom Apex Browser icon to launched profile window on Windows taskbar
+    // Apply numbered Apex Browser icon to launched profile window on Windows taskbar
+    const pngPath = path.join(__dirname, '..', 'icon.png');
     const icoPath = path.join(__dirname, '..', 'icon.ico');
-    setTimeout(() => applyApexWindowIcon(icoPath), 1200);
-    setTimeout(() => applyApexWindowIcon(icoPath), 3000);
+    const badgeNum = (profile.name || '').match(/\d+/)?.[0] || String(activeSessions.size);
+    setTimeout(() => applyApexWindowIcon(pngPath, icoPath, badgeNum, profile.id), 1200);
+    setTimeout(() => applyApexWindowIcon(pngPath, icoPath, badgeNum, profile.id), 3000);
 
     context.on('close', async () => {
       activeSessions.delete(profile.id);

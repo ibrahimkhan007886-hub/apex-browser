@@ -739,6 +739,35 @@ if (btnTestVoice) {
   btnTestVoice.onclick = () => speakImportant('Apex Browser ready.');
 }
 
+const btnCheckAppUpdate = document.getElementById('btnCheckAppUpdate');
+if (btnCheckAppUpdate) {
+  window.apexAPI.onUpdateProgress((pct) => {
+    const label = document.getElementById('updateStatusLabel');
+    if (label) label.textContent = `Downloading latest version... ${pct}%`;
+  });
+
+  btnCheckAppUpdate.onclick = async () => {
+    const label = document.getElementById('updateStatusLabel');
+    if (label) label.textContent = 'Checking for updates...';
+    const res = await window.apexAPI.checkAppUpdate();
+    if (!res.ok) {
+      if (label) label.textContent = `Error: ${res.error}`;
+      return;
+    }
+    if (label) {
+      const dateStr = res.publishedAt ? ` (${res.publishedAt.split('T')[0]})` : '';
+      label.textContent = `Downloading v${res.latestVersion}${dateStr}...`;
+    }
+    if (res.downloadUrl) {
+      speakImportant('Downloading latest Apex Browser update.');
+      const dl = await window.apexAPI.downloadAndInstallUpdate(res.downloadUrl);
+      if (!dl.ok && label) {
+        label.textContent = `Update failed: ${dl.error}`;
+      }
+    }
+  };
+}
+
 function renderProxyLibrary() {
   const el = document.getElementById('proxyLibraryList');
   const withProxy = state.profiles.filter((p) => p.proxy);
