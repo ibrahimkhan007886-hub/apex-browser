@@ -623,6 +623,25 @@
     </div>
   </div>
 
+  <!-- Startup Auto-Update Popup Modal -->
+  <div id="updatePopupModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>🚀 New Apex Browser Update Available!</h3>
+        <button class="modal-close" id="btnCloseUpdateModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="updatePopupText" style="color:#e2e8f0; margin-bottom:12px;">A newer version is ready with the latest features and fixes.</p>
+        <div class="plan-bar" style="height:10px; margin-bottom:8px;"><div class="plan-bar-fill" id="updatePopupBar" style="width:0%;"></div></div>
+        <div id="updatePopupStatus" class="muted" style="font-size:0.84rem;">Click "Update Now" — downloads and installs automatically.</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" id="btnLaterUpdateModal">Later</button>
+        <button class="btn-gold" id="btnNowUpdateModal">⚡ Update Now</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 3-Dot Context Menu -->
   <div id="contextMenu" class="context-menu hidden"></div>
 

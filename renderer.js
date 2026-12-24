@@ -745,10 +745,16 @@ if (btnTestVoice) {
 }
 
 const btnCheckAppUpdate = document.getElementById('btnCheckAppUpdate');
+let pendingUpdateUrl = null;
+
 if (btnCheckAppUpdate) {
   window.apexAPI.onUpdateProgress((pct) => {
     const label = document.getElementById('updateStatusLabel');
     if (label) label.textContent = `Downloading latest version... ${pct}%`;
+    const popBar = document.getElementById('updatePopupBar');
+    const popStatus = document.getElementById('updatePopupStatus');
+    if (popBar) popBar.style.width = `${pct}%`;
+    if (popStatus) popStatus.textContent = `Downloading update... ${pct}% (Auto-installing next)`;
   });
 
   btnCheckAppUpdate.onclick = async () => {
@@ -772,6 +778,42 @@ if (btnCheckAppUpdate) {
     }
   };
 }
+
+// Startup Auto-Update Popup (No need to open Settings!)
+const updatePopupModal = document.getElementById('updatePopupModal');
+const btnCloseUpdateModal = document.getElementById('btnCloseUpdateModal');
+const btnLaterUpdateModal = document.getElementById('btnLaterUpdateModal');
+const btnNowUpdateModal = document.getElementById('btnNowUpdateModal');
+
+if (btnCloseUpdateModal) btnCloseUpdateModal.onclick = () => updatePopupModal.classList.add('hidden');
+if (btnLaterUpdateModal) btnLaterUpdateModal.onclick = () => updatePopupModal.classList.add('hidden');
+if (btnNowUpdateModal) {
+  btnNowUpdateModal.onclick = async () => {
+    if (!pendingUpdateUrl) return;
+    btnNowUpdateModal.disabled = true;
+    btnNowUpdateModal.textContent = 'Updating...';
+    speakImportant('Downloading latest Apex Browser update.');
+    const dl = await window.apexAPI.downloadAndInstallUpdate(pendingUpdateUrl);
+    if (!dl.ok) {
+      document.getElementById('updatePopupStatus').textContent = `Update failed: ${dl.error}`;
+      btnNowUpdateModal.disabled = false;
+      btnNowUpdateModal.textContent = '⚡ Update Now';
+    }
+  };
+}
+
+async function checkUpdateOnStartup() {
+  try {
+    const res = await window.apexAPI.checkAppUpdate();
+    if (res.ok && res.latestVersion && res.currentVersion && res.latestVersion !== res.currentVersion && res.downloadUrl) {
+      pendingUpdateUrl = res.downloadUrl;
+      const txt = document.getElementById('updatePopupText');
+      if (txt) txt.textContent = `Version v${res.latestVersion} is ready! (Your current version: v${res.currentVersion}).`;
+      if (updatePopupModal) updatePopupModal.classList.remove('hidden');
+    }
+  } catch (_) {}
+}
+setTimeout(checkUpdateOnStartup, 2500);
 
 function renderProxyLibrary() {
   const el = document.getElementById('proxyLibraryList');

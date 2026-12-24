@@ -2,6 +2,8 @@
 // Generates unique, realistic, consistent Windows Chrome fingerprints per profile
 // Works both WITH proxy (auto-matched GeoIP/Timezone/Language) and WITHOUT proxy.
 
+const crypto = require('crypto');
+
 function hashString(str) {
   let h = 2166136261 >>> 0;
   for (let i = 0; i < str.length; i++) {
@@ -22,11 +24,17 @@ function seededRandom(seed) {
 }
 
 const CHROME_VERSIONS = [
+  '128.0.6613.138',
+  '129.0.6668.101',
+  '130.0.6723.117',
   '131.0.6778.109',
   '131.0.6778.140',
   '132.0.6834.83',
   '132.0.6834.110',
-  '133.0.6943.53'
+  '133.0.6943.53',
+  '134.0.6998.89',
+  '135.0.7049.42',
+  '136.0.7103.93'
 ];
 
 const RESOLUTIONS = [
@@ -36,23 +44,40 @@ const RESOLUTIONS = [
   { width: 1440, height: 900 },
   { width: 1600, height: 900 },
   { width: 2560, height: 1440 },
+  { width: 1280, height: 720 },
+  { width: 1280, height: 800 },
   { width: 1280, height: 960 },
-  { width: 1680, height: 1050 }
+  { width: 1680, height: 1050 },
+  { width: 1920, height: 1200 },
+  { width: 2560, height: 1080 }
 ];
 
 const WEBGL_PROFILES = [
+  { vendor: 'Google Inc. (NVIDIA)', renderer: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 Direct3D11 vs_5_0 ps_5_0, D3D11)' },
+  { vendor: 'Google Inc. (NVIDIA)', renderer: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Direct3D11 vs_5_0 ps_5_0, D3D11)' },
+  { vendor: 'Google Inc. (NVIDIA)', renderer: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Direct3D11 vs_5_0 ps_5_0, D3D11)' },
+  { vendor: 'Google Inc. (NVIDIA)', renderer: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Direct3D11 vs_5_0 ps_5_0, D3D11)' },
+  { vendor: 'Google Inc. (NVIDIA)', renderer: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Direct3D11 vs_5_0 ps_5_0, D3D11)' },
   { vendor: 'Google Inc. (NVIDIA)', renderer: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0, D3D11)' },
+  { vendor: 'Google Inc. (NVIDIA)', renderer: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 Direct3D11 vs_5_0 ps_5_0, D3D11)' },
   { vendor: 'Google Inc. (NVIDIA)', renderer: 'ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 SUPER Direct3D11 vs_5_0 ps_5_0, D3D11)' },
+  { vendor: 'Google Inc. (NVIDIA)', renderer: 'ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 Direct3D11 vs_5_0 ps_5_0, D3D11)' },
+  { vendor: 'Google Inc. (Intel)', renderer: 'ANGLE (Intel, Intel(R) UHD Graphics 770 Direct3D11 vs_5_0 ps_5_0, D3D11)' },
   { vendor: 'Google Inc. (Intel)', renderer: 'ANGLE (Intel, Intel(R) UHD Graphics 630 Direct3D11 vs_5_0 ps_5_0, D3D11)' },
   { vendor: 'Google Inc. (Intel)', renderer: 'ANGLE (Intel, Intel(R) Iris(R) Xe Graphics Direct3D11 vs_5_0 ps_5_0, D3D11)' },
-  { vendor: 'Google Inc. (AMD)', renderer: 'ANGLE (AMD, AMD Radeon RX 6600 Direct3D11 vs_5_0 ps_5_0, D3D11)' }
+  { vendor: 'Google Inc. (Intel)', renderer: 'ANGLE (Intel, Intel(R) Arc(TM) A770 Graphics Direct3D11 vs_5_0 ps_5_0, D3D11)' },
+  { vendor: 'Google Inc. (AMD)', renderer: 'ANGLE (AMD, AMD Radeon RX 7800 XT Direct3D11 vs_5_0 ps_5_0, D3D11)' },
+  { vendor: 'Google Inc. (AMD)', renderer: 'ANGLE (AMD, AMD Radeon RX 6800 XT Direct3D11 vs_5_0 ps_5_0, D3D11)' },
+  { vendor: 'Google Inc. (AMD)', renderer: 'ANGLE (AMD, AMD Radeon RX 6600 Direct3D11 vs_5_0 ps_5_0, D3D11)' },
+  { vendor: 'Google Inc. (AMD)', renderer: 'ANGLE (AMD, AMD Radeon(TM) Graphics Direct3D11 vs_5_0 ps_5_0, D3D11)' }
 ];
 
-const HARDWARE_CORES = [4, 6, 8, 12, 16];
-const DEVICE_MEMORIES = [4, 8, 16, 32];
+const HARDWARE_CORES = [4, 6, 8, 10, 12, 16, 20, 24];
+const DEVICE_MEMORIES = [8, 16, 32, 64];
 
 function generateFingerprint(profileId, overrides = {}) {
-  const seed = hashString(String(profileId || Date.now()) + (overrides.nonce || ''));
+  const entropy = overrides.nonce || crypto.randomBytes(12).toString('hex');
+  const seed = hashString(`${profileId || Date.now()}_${entropy}`);
   const rand = seededRandom(seed);
 
   const chromeFull = CHROME_VERSIONS[Math.floor(rand() * CHROME_VERSIONS.length)];
