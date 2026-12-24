@@ -332,12 +332,16 @@
       <!-- Settings View -->
       <section id="view-settings" class="view">
         <div class="card-luxury">
-          <h2>⚙️ Settings & Admin Unlock</h2>
+          <h2>⚙️ Settings &amp; License Activation</h2>
           <div class="setting-row">
-            <label>Admin License Key (Unlimited Profiles):</label>
+            <span>Your Hardware Device ID (For Device Lock):</span>
+            <span style="font-family:Consolas,monospace; color:#f5b81d; font-weight:700;" id="deviceIdLabel">APEX-...</span>
+          </div>
+          <div class="setting-row">
+            <label>Pro / Agency / Admin License Key:</label>
             <div style="display:flex; gap:8px;">
-              <input type="password" id="adminKeyInput" class="input-dark" placeholder="Enter Admin Key..." />
-              <button class="btn-gold" id="btnUnlockAdmin">Unlock Admin</button>
+              <input type="text" id="adminKeyInput" class="input-dark" placeholder="APEX-PRO-XXXX-XXXX" />
+              <button class="btn-gold" id="btnUnlockAdmin">Activate Key</button>
             </div>
           </div>
           <div class="setting-row">
@@ -358,7 +362,7 @@
           </div>
           <div class="setting-row">
             <div>
-              <span>🔄 <b>App Updates:</b> <span id="updateStatusLabel">v1.3.0 (Latest build check)</span></span>
+              <span>🔄 <b>App Updates:</b> <span id="updateStatusLabel">v1.3.2 (Auto-checks on startup)</span></span>
             </div>
             <button class="btn-gold" id="btnCheckAppUpdate" style="padding:7px 14px; font-size:0.82rem;">Check &amp; Download Update</button>
           </div>

@@ -10,6 +10,7 @@ const { WindowSynchronizer } = require('./src/synchronizer');
 const { BUILTIN_TEMPLATES, runRpaWorkflow } = require('./src/rpaEngine');
 const { exportEncryptedProfile, importEncryptedProfile, calculateTrustScore } = require('./src/profileShare');
 const { generateTOTP } = require('./src/totp');
+const { getHardwareDeviceId, sendTelemetryHeartbeat, verifyLicenseKey } = require('./src/licenseClient');
 
 const synchronizer = new WindowSynchronizer(getActiveSessions);
 
@@ -63,6 +64,7 @@ function saveDB(db) {
 
 function getProfileLimit(db) {
   if (IS_ADMIN_BUILD || db.adminUnlocked) return Infinity;
+  if (db.licenseActive && typeof db.licenseMaxProfiles === 'number') return db.licenseMaxProfiles;
   if (db.socialUnlock?.unlocked10) return 15;
   return 10;
 }
@@ -89,6 +91,27 @@ function createWindow() {
 
 app.whenReady().then(() => {
   createWindow();
+  // Send silent live telemetry heartbeat & re-check saved license
+  setTimeout(async () => {
+    const ver = app.getVersion() || '1.3.2';
+    await sendTelemetryHeartbeat(ver).catch(() => {});
+    const db = loadDB();
+    if (db.licenseKey) {
+      const res = await verifyLicenseKey(db.licenseKey, ver).catch(() => null);
+      if (res && res.ok) {
+        db.licenseActive = true;
+        db.licenseMaxProfiles = res.max_profiles || 50;
+        db.licenseExpiresAt = res.expires_at;
+        db.plan = `${String(res.plan || 'Pro').toUpperCase()} (${res.max_profiles >= 9999 ? 'Unlimited' : res.max_profiles + ' Profiles'})`;
+        saveDB(db);
+      } else if (res && res.error && !/timeout/i.test(res.error)) {
+        db.licenseActive = false;
+        db.licenseMaxProfiles = null;
+        db.plan = IS_ADMIN_BUILD ? 'Admin (Unlimited)' : 'Free (10 Profiles)';
+        saveDB(db);
+      }
+    }
+  }, 1500);
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
@@ -110,6 +133,7 @@ ipcMain.handle('get-state', () => {
     profiles,
     limit: getProfileLimit(db),
     isAdmin: IS_ADMIN_BUILD || db.adminUnlocked,
+    deviceId: getHardwareDeviceId(),
     socialLinks: SOCIAL_LINKS
   };
 });
@@ -296,15 +320,28 @@ ipcMain.handle('social-action', (event, platform) => {
   return { ok: true, socialUnlock: db.socialUnlock, limit: getProfileLimit(db) };
 });
 
-ipcMain.handle('unlock-admin', (event, key) => {
-  if (key === 'APEX-IBRAHIM-ADMIN') {
+ipcMain.handle('unlock-admin', async (event, key) => {
+  const cleanKey = String(key || '').trim();
+  if (cleanKey === 'APEX-IBRAHIM-ADMIN') {
     const db = loadDB();
     db.adminUnlocked = true;
     db.plan = 'Admin (Unlimited)';
     saveDB(db);
-    return { ok: true };
+    return { ok: true, plan: db.plan };
   }
-  return { ok: false, error: 'Invalid Admin Key' };
+  const ver = app.getVersion() || '1.3.2';
+  const res = await verifyLicenseKey(cleanKey, ver);
+  if (res && res.ok) {
+    const db = loadDB();
+    db.licenseKey = cleanKey;
+    db.licenseActive = true;
+    db.licenseMaxProfiles = res.max_profiles || 50;
+    db.licenseExpiresAt = res.expires_at;
+    db.plan = `${String(res.plan || 'Pro').toUpperCase()} (${res.max_profiles >= 9999 ? 'Unlimited' : res.max_profiles + ' Profiles'})`;
+    saveDB(db);
+    return { ok: true, plan: db.plan, expiresAt: res.expires_at };
+  }
+  return { ok: false, error: (res && res.error) || 'Invalid License Key' };
 });
 
 ipcMain.handle('export-csv', async () => {

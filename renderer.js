@@ -23,6 +23,8 @@ function hideBanner() {
 
 async function refreshState() {
   state = await window.apexAPI.getState();
+  const devEl = document.getElementById('deviceIdLabel');
+  if (devEl && state.deviceId) devEl.textContent = state.deviceId;
   renderPlan();
   renderGroupFilter();
   renderTable();
@@ -728,12 +730,9 @@ document.getElementById('btnUnlockAdmin').onclick = async () => {
   const key = document.getElementById('adminKeyInput').value.trim();
   const res = await window.apexAPI.unlockAdmin(key);
   if (res.ok) {
-    showBanner('Admin Mode Unlocked (Unlimited Profiles)!');
-    await refreshState().then(() => {
-  window.apexAPI.checkAllProxies().then((r) => {
-    if (r && r.updated > 0) refreshState();
-  }).catch(() => {});
-});
+    showBanner(`License Activated: ${res.plan || 'Pro/Admin Unlocked'}!`);
+    speakImportant('License activated successfully.');
+    await refreshState();
   } else {
     showBanner(res.error, true);
   }

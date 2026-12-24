@@ -112,7 +112,8 @@ function applyApexWindowIcon(pngPath, icoFallbackPath, badgeLabel, profileId) {
     }
 "@;
     $ico = New-Object System.Drawing.Icon($icoToUse);
-    $procs = Get-Process -Name chrome,msedge,camoufox,firefox -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id;
+    $procs = Get-CimInstance Win32_Process -Filter "Name='chrome.exe' OR Name='msedge.exe' OR Name='camoufox.exe' OR Name='firefox.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -and $_.CommandLine -like "*${safeId}*" } | Select-Object -ExpandProperty ProcessId;
+    if (-not $procs) { return; }
     [WinApexIcon]::EnumWindows({
       param($hwnd, $lparam)
       if ([WinApexIcon]::IsWindowVisible($hwnd)) {
