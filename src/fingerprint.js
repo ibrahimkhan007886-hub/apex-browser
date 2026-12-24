@@ -64,23 +64,42 @@ function generateFingerprint(profileId, overrides = {}) {
   const os = overrides.os || 'Windows';
 
   const isMobile = os === 'Android' || os === 'iPhone';
-  const mobileScreens = {
-    Android: [{ width: 412, height: 915 }, { width: 393, height: 873 }, { width: 360, height: 800 }],
-    iPhone: [{ width: 390, height: 844 }, { width: 430, height: 932 }, { width: 375, height: 812 }]
-  };
-  const finalRes = overrides.screen || (isMobile ? mobileScreens[os][Math.floor(rand() * mobileScreens[os].length)] : res);
+  const ANDROID_MODELS = [
+    { name: 'Samsung Galaxy S24 Ultra', code: 'SM-S928B', screen: { width: 412, height: 915 }, vendor: 'Qualcomm', renderer: 'Adreno (TM) 750', dpr: 3 },
+    { name: 'Samsung Galaxy A54 5G', code: 'SM-A546B', screen: { width: 384, height: 854 }, vendor: 'ARM', renderer: 'Mali-G68 MP5', dpr: 2.625 },
+    { name: 'Oppo Reno 11 Pro', code: 'CPH2607', screen: { width: 393, height: 873 }, vendor: 'ARM', renderer: 'Mali-G610 MC6', dpr: 2.75 },
+    { name: 'Oppo Find X7', code: 'PHZ110', screen: { width: 412, height: 915 }, vendor: 'ARM', renderer: 'Immortalis-G720', dpr: 3 },
+    { name: 'Vivo V30 Pro', code: 'V2319', screen: { width: 393, height: 873 }, vendor: 'ARM', renderer: 'Mali-G610 MC6', dpr: 2.75 },
+    { name: 'Vivo X100', code: 'V2309A', screen: { width: 412, height: 915 }, vendor: 'ARM', renderer: 'Immortalis-G720', dpr: 3 },
+    { name: 'OnePlus 12', code: 'CPH2581', screen: { width: 412, height: 919 }, vendor: 'Qualcomm', renderer: 'Adreno (TM) 750', dpr: 3 },
+    { name: 'Xiaomi 14', code: '23127PN0CG', screen: { width: 393, height: 873 }, vendor: 'Qualcomm', renderer: 'Adreno (TM) 750', dpr: 3 },
+    { name: 'Google Pixel 8 Pro', code: 'Pixel 8 Pro', screen: { width: 412, height: 915 }, vendor: 'ARM', renderer: 'Mali-G715', dpr: 3 }
+  ];
+  const IPHONE_MODELS = [
+    { name: 'iPhone 15 Pro Max', code: 'iPhone', screen: { width: 430, height: 932 }, vendor: 'Apple Inc.', renderer: 'Apple GPU', dpr: 3 },
+    { name: 'iPhone 14 Pro', code: 'iPhone', screen: { width: 393, height: 852 }, vendor: 'Apple Inc.', renderer: 'Apple GPU', dpr: 3 },
+    { name: 'iPhone 13', code: 'iPhone', screen: { width: 390, height: 844 }, vendor: 'Apple Inc.', renderer: 'Apple GPU', dpr: 3 }
+  ];
 
-  const mobileWebgl = {
-    Android: { vendor: 'Qualcomm', renderer: 'Adreno (TM) 740' },
-    iPhone: { vendor: 'Apple Inc.', renderer: 'Apple GPU' }
-  };
-  const finalWebgl = isMobile ? mobileWebgl[os] : webgl;
+  let chosenModel = null;
+  if (os === 'Android') {
+    chosenModel = overrides.deviceModel
+      ? (ANDROID_MODELS.find((m) => m.name === overrides.deviceModel) || ANDROID_MODELS[Math.floor(rand() * ANDROID_MODELS.length)])
+      : ANDROID_MODELS[Math.floor(rand() * ANDROID_MODELS.length)];
+  } else if (os === 'iPhone') {
+    chosenModel = overrides.deviceModel
+      ? (IPHONE_MODELS.find((m) => m.name === overrides.deviceModel) || IPHONE_MODELS[Math.floor(rand() * IPHONE_MODELS.length)])
+      : IPHONE_MODELS[Math.floor(rand() * IPHONE_MODELS.length)];
+  }
+
+  const finalRes = overrides.screen || (chosenModel ? chosenModel.screen : res);
+  const finalWebgl = chosenModel ? { vendor: chosenModel.vendor, renderer: chosenModel.renderer } : webgl;
 
   const uaByOs = {
     Windows: `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeMajor}.0.0.0 Safari/537.36`,
     macOS: `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeMajor}.0.0.0 Safari/537.36`,
     Linux: `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeMajor}.0.0.0 Safari/537.36`,
-    Android: `Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeMajor}.0.0.0 Mobile Safari/537.36`,
+    Android: `Mozilla/5.0 (Linux; Android 14; ${chosenModel ? chosenModel.code : 'SM-S928B'}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeMajor}.0.0.0 Mobile Safari/537.36`,
     iPhone: `Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/${chromeMajor}.0.0.0 Mobile/15E148 Safari/604.1`
   };
   const platformByOs = { Windows: 'Win32', macOS: 'MacIntel', Linux: 'Linux x86_64', Android: 'Linux armv8l', iPhone: 'iPhone' };
@@ -88,9 +107,11 @@ function generateFingerprint(profileId, overrides = {}) {
   return {
     seed,
     os,
+    deviceModel: chosenModel ? chosenModel.name : os,
+    deviceCode: chosenModel ? chosenModel.code : '',
     isMobile,
     hasTouch: isMobile,
-    deviceScaleFactor: isMobile ? 3 : 1,
+    deviceScaleFactor: chosenModel ? chosenModel.dpr : 1,
     maxTouchPoints: isMobile ? 5 : 0,
     userAgent: uaByOs[os] || uaByOs.Windows,
     chromeMajor,
@@ -167,9 +188,9 @@ function buildStealthScript(fp, options = {}) {
           { brand: 'Chromium', version: '${fp.chromeFull || '132.0.6834.110'}' },
           { brand: 'Google Chrome', version: '${fp.chromeFull || '132.0.6834.110'}' }
         ],
-        mobile: false,
-        model: '',
-        platform: 'Windows',
+        mobile: isMob,
+        model: '${fp.deviceCode || ''}',
+        platform: platName,
         platformVersion: '15.0.0',
         uaFullVersion: '${fp.chromeFull || '132.0.6834.110'}'
       })

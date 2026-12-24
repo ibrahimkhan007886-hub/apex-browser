@@ -315,6 +315,7 @@ function renderFpOverview() {
   const rows = [
     ['Browser', eng],
     ['OS', modalFp.os || 'Windows'],
+    ['Device Model', modalFp.deviceModel || modalFp.os || 'Desktop PC'],
     ['User-Agent', modalFp.userAgent],
     ['WebRTC', document.getElementById('profWebrtc').value],
     ['Timezone', document.getElementById('profTimezone').value || modalFp.timezone],
@@ -332,6 +333,9 @@ function renderFpOverview() {
 
 async function regenerateModalFp() {
   const os = document.getElementById('profOs').value;
+  const modGroup = document.getElementById('mobileModelGroup');
+  if (modGroup) modGroup.style.display = (os === 'Android' || os === 'iPhone') ? 'block' : 'none';
+  const deviceModel = document.getElementById('profDeviceModel')?.value || '';
   const scrVal = document.getElementById('profScreen').value;
   let screen = undefined;
   if (scrVal && scrVal !== 'auto') {
@@ -340,6 +344,7 @@ async function regenerateModalFp() {
   }
   modalFp = await window.apexAPI.previewFingerprint({
     os,
+    deviceModel: deviceModel || undefined,
     screen,
     timezone: document.getElementById('profTimezone').value.trim() || undefined,
     locale: document.getElementById('profLocale').value.trim() || undefined
@@ -348,10 +353,10 @@ async function regenerateModalFp() {
 }
 
 document.getElementById('btnNewFingerprint').onclick = regenerateModalFp;
-['profEngine', 'profOs', 'profWebrtc', 'profScreen', 'profTimezone', 'profLocale', 'noiseCanvas', 'noiseWebgl', 'noiseAudio', 'noiseRects'].forEach((id) => {
+['profEngine', 'profOs', 'profDeviceModel', 'profWebrtc', 'profScreen', 'profTimezone', 'profLocale', 'noiseCanvas', 'noiseWebgl', 'noiseAudio', 'noiseRects'].forEach((id) => {
   const el = document.getElementById(id);
   if (el) el.onchange = () => {
-    if (id === 'profOs' || id === 'profScreen') regenerateModalFp();
+    if (id === 'profOs' || id === 'profScreen' || id === 'profDeviceModel') regenerateModalFp();
     else renderFpOverview();
   };
 });

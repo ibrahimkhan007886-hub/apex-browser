@@ -207,7 +207,7 @@ async function launchProfile(profile, dataRoot, onStatus) {
   try {
     let context;
 
-    if (engine === 'camoufox') {
+    if (engine === 'camoufox' && !fp?.isMobile) {
       try {
         if (onStatus) onStatus('Launching Auto-Stealth Engine (Apex Fox C++)...');
         const { Camoufox } = await import('camoufox-js');
@@ -258,9 +258,9 @@ async function launchProfile(profile, dataRoot, onStatus) {
         args,
         ignoreDefaultArgs: ['--enable-automation'],
         viewport: isMob ? { width: fp.screen?.width || 412, height: fp.screen?.height || 915 } : null,
-        isMobile: isMob,
-        hasTouch: isMob,
-        deviceScaleFactor: isMob ? (fp.deviceScaleFactor || 3) : 1,
+        isMobile: isMob ? true : undefined,
+        hasTouch: isMob ? true : undefined,
+        deviceScaleFactor: isMob ? (fp.deviceScaleFactor || 3) : undefined,
         userAgent: fp.userAgent,
         locale: geoInfo?.countryCode === 'US' ? 'en-US' : (fp.locale || 'en-US'),
         timezoneId: geoInfo?.timezone || fp.timezone || 'America/New_York',
