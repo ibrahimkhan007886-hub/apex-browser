@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog, safeStorage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -11,6 +11,7 @@ const { BUILTIN_TEMPLATES, runRpaWorkflow } = require('./src/rpaEngine');
 const { exportEncryptedProfile, importEncryptedProfile, calculateTrustScore } = require('./src/profileShare');
 const { generateTOTP } = require('./src/totp');
 const { getHardwareDeviceId, sendTelemetryHeartbeat, verifyLicenseKey } = require('./src/licenseClient');
+const { encryptDbForDisk, decryptDbFromDisk } = require('./src/secretStorage');
 
 const synchronizer = new WindowSynchronizer(getActiveSessions);
 
@@ -54,12 +55,13 @@ function loadDB() {
     fs.writeFileSync(DB_PATH, JSON.stringify(initial, null, 2));
     return initial;
   }
-  return JSON.parse(fs.readFileSync(DB_PATH, 'utf-8'));
+  return decryptDbFromDisk(JSON.parse(fs.readFileSync(DB_PATH, 'utf-8')), safeStorage);
 }
 
 function saveDB(db) {
   fs.mkdirSync(DATA_ROOT, { recursive: true });
-  fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2));
+  const encrypted = encryptDbForDisk(db, safeStorage);
+  fs.writeFileSync(DB_PATH, JSON.stringify(encrypted, null, 2));
 }
 
 function getProfileLimit(db) {
@@ -81,7 +83,8 @@ function createWindow() {
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
-      nodeIntegration: false
+      nodeIntegration: false,
+      sandbox: true
     }
   });
 
@@ -93,7 +96,7 @@ app.whenReady().then(() => {
   createWindow();
   // Send silent live telemetry heartbeat & re-check saved license
   setTimeout(async () => {
-    const ver = app.getVersion() || '1.3.2';
+    const ver = app.getVersion() || '1.4.0';
     await sendTelemetryHeartbeat(ver).catch(() => {});
     const db = loadDB();
     if (db.licenseKey) {
@@ -329,7 +332,7 @@ ipcMain.handle('unlock-admin', async (event, key) => {
     saveDB(db);
     return { ok: true, plan: db.plan };
   }
-  const ver = app.getVersion() || '1.3.2';
+  const ver = app.getVersion() || '1.4.0';
   const res = await verifyLicenseKey(cleanKey, ver);
   if (res && res.ok) {
     const db = loadDB();
@@ -583,14 +586,38 @@ ipcMain.handle('import-encrypted-profile', async (event, password) => {
   if (!filePaths || !filePaths.length) return { ok: false, cancelled: true };
 
   try {
+    const stat = fs.statSync(filePaths[0]);
+    if (stat.size > 10 * 1024 * 1024) {
+      return { ok: false, error: 'Profile file is too large (max 10 MB).' };
+    }
     const raw = fs.readFileSync(filePaths[0], 'utf8');
     const parsed = importEncryptedProfile(raw, password);
+    const src = parsed.profile || {};
     const newId = 'prof_' + crypto.randomBytes(6).toString('hex');
     const imported = {
-      ...parsed.profile,
       id: newId,
-      name: `${parsed.profile.name} (Shared)`,
-      cookiesRaw: parsed.cookies && parsed.cookies.length ? JSON.stringify(parsed.cookies) : (parsed.profile.cookiesRaw || ''),
+      name: `${String(src.name || 'Imported Profile').slice(0, 80)} (Shared)`,
+      engine: src.engine === 'chromium' ? 'chromium' : 'camoufox',
+      group: String(src.group || ''),
+      tags: Array.isArray(src.tags) ? src.tags.map(String) : [],
+      remark: String(src.remark || ''),
+      cookiesRaw: parsed.cookies && parsed.cookies.length ? JSON.stringify(parsed.cookies) : (src.cookiesRaw || ''),
+      startupTabs: String(src.startupTabs || ''),
+      extensions: [],
+      randomFingerprintOnStartup: Boolean(src.randomFingerprintOnStartup),
+      pinned: false,
+      disabled: false,
+      gmails: Array.isArray(src.gmails) ? src.gmails.slice(0, 3).map(String) : [],
+      totpSecret: String(src.totpSecret || ''),
+      proxyRaw: String(src.proxyRaw || ''),
+      proxy: src.proxy || null,
+      backupProxyRaw: String(src.backupProxyRaw || ''),
+      backupProxy: src.backupProxy || null,
+      proxyStatus: src.proxy ? 'unchecked' : 'none',
+      proxyInfo: null,
+      webrtcMode: src.webrtcMode || 'altered',
+      fingerprint: src.fingerprint || generateFingerprint(newId),
+      browserVersion: src.browserVersion,
       lastEdit: new Date().toISOString().split('T')[0],
       createdAt: Date.now()
     };
@@ -624,7 +651,7 @@ ipcMain.handle('bulk-import', (event, rawText) => {
   const lines = String(rawText || '')
     .split(/\r?\n/)
     .map((l) => l.trim())
-    .filter(Boolean);
+    .filter((l, idx) => l && !(idx === 0 && /^name\s*,\s*proxy/i.test(l)));
 
   if (lines.length === 0) return { ok: false, error: 'Paste at least 1 line to import.' };
 

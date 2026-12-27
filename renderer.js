@@ -908,6 +908,18 @@ document.getElementById('btnBatchDelete').onclick = async () => {
 };
 
 const bulkModal = document.getElementById('bulkImportModal');
+const bulkCsvFile = document.getElementById('bulkCsvFile');
+if (bulkCsvFile) {
+  bulkCsvFile.onchange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      document.getElementById('bulkImportText').value = String(reader.result || '');
+    };
+    reader.readAsText(file);
+  };
+}
 document.getElementById('btnBulkImport').onclick = () => bulkModal.classList.remove('hidden');
 document.getElementById('btnCloseBulkModal').onclick = () => bulkModal.classList.add('hidden');
 document.getElementById('btnCancelBulkModal').onclick = () => bulkModal.classList.add('hidden');
